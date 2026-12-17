@@ -21,31 +21,70 @@ test("navigation, language and contact", async ({ page, isMobile }) => {
   await page.getByText("FR", { exact: true }).click();
   await expect(page).toHaveURL(/\/fr#contact$/);
 });
-test("invitation and acceptance by keyboard", async ({ page, isMobile }) => {
-  await page.goto("/fr");
-  if (isMobile) await expect(page.locator("html")).toHaveCSS("scroll-behavior", "auto");
-  const button = page.locator("figure button");
-  for (const state of ["Invitation en attente", "Accès accordé", "2 membres actifs"]) {
-    await button.press("Enter");
-    await expect(page.getByRole("status")).toContainText(state);
-    if (isMobile)
-      expect(
-        await page.locator("figure").evaluate((el) => el.getAnimations({ subtree: true }).length),
-      ).toBe(0);
-  }
-});
+for (const [locale, assemble, separate, layers, product] of [
+  ["fr", "Assembler", "Décomposer", "Du besoin au code", "Produit assemblé"],
+  ["en", "Assemble", "Show layers", "From need to code", "Working product"],
+]) {
+  test(`${locale} assembles and separates the product by keyboard`, async ({
+    page,
+    isMobile,
+  }, info) => {
+    await page.goto(`/${locale}`);
+    await page.evaluate(() => document.fonts.ready);
+    const figure = page.getByRole("figure");
+    const button = figure.getByRole("button");
+    const status = figure.getByRole("status");
+    const ui = figure.locator(".interface");
+    await expect(button).toHaveAccessibleName(assemble);
+    await expect(status).toHaveText(layers);
+    await expect(ui).toHaveCSS("opacity", "0");
+    await page.locator(".actions a").last().focus();
+    await page.keyboard.press("Tab");
+    await expect(button).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(status).toHaveText(product);
+    await expect(button).toHaveAccessibleName(separate);
+    if (isMobile) {
+      await expect(page.locator("html")).toHaveCSS("scroll-behavior", "auto");
+      expect(await figure.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
+    }
+    await expect(ui).toHaveCSS("opacity", "1");
+    await expect(figure.locator(".source-code")).toHaveCSS("opacity", "0");
+    await page.screenshot({
+      path: info.outputPath(`${locale}-assembled.png`),
+      fullPage: true,
+      animations: "disabled",
+    });
+    await page.keyboard.press("Space");
+    await expect(button).toBeFocused();
+    await expect(button).toHaveAccessibleName(assemble);
+    await expect(status).toHaveText(layers);
+    await expect(ui).toHaveCSS("opacity", "0");
+    await expect(figure.locator(".source-code")).toHaveCSS("opacity", "1");
+  });
+}
 for (const locale of ["fr", "en"])
-  test(`${locale} layout and accessibility`, async ({ page }, info) => {
+  test(`${locale} layout and accessibility`, async ({ page, isMobile }, info) => {
     await page.goto(`/${locale}`);
     await page.evaluate(() => document.fonts.ready);
     await expect(page.locator(".pillars h3")).toHaveCount(3);
     await page.screenshot({ path: info.outputPath(`${locale}.png`), fullPage: true });
     const { violations } = await new AxeBuilder({ page }).analyze();
     expect(violations.map((v) => [v.id, v.nodes.map((n) => n.target)])).toEqual([]);
-    for (const width of [320, 375, 430, 768, 820, 1024, 1280]) {
+    for (const width of [320, 360, 375, 390, 430, 768, 820, 1024, 1280]) {
       await page.setViewportSize({ width, height: 900 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth), String(width)).toBe(
         width,
       );
+      if (isMobile && width <= 390) {
+        const button = page.getByRole("figure").getByRole("button");
+        if (width === 320)
+          await page.screenshot({ path: info.outputPath(`${locale}-320.png`), fullPage: true });
+        await button.tap();
+        await expect(page.locator(".interface")).toHaveCSS("opacity", "1");
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+        await button.tap();
+        await expect(page.locator(".interface")).toHaveCSS("opacity", "0");
+      }
     }
   });

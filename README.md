@@ -48,4 +48,4 @@ Playwright starts the production build on port 3210 and writes full-page capture
 
 ## Review scope
 
-Try inviting a third member, accepting the invitation and replaying the example. Only acceptance consumes a seat in this scenario. Check both locales and contact prompts. The site uses `noindex` during review. Case titles are provisional, contact prompts do not send messages, and CV files, full demos and case studies are outside this slice. Production requires separate approval.
+Try assembling the layers in `components/ProductLayers.tsx` to reveal the product interface, then return to the exploded view. Check the keyboard controls, reduced motion, both locales and contact prompts. The site uses `noindex` during review. Case titles are provisional, contact prompts do not send messages, and CV files, full demos and case studies are outside this slice. Production requires separate approval.

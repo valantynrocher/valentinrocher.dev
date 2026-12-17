@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import seatsEn from "../../components/case-005/en.json";
-import seatsFr from "../../components/case-005/fr.json";
-import { Seats } from "../../components/case-005/Seats";
 import { Header } from "../../components/Header";
+import { ProductLayers } from "../../components/ProductLayers";
 import En from "../../content/en.mdx";
 import Fr from "../../content/fr.mdx";
 import { type Locale, site } from "../../i18n/locales";
@@ -57,7 +55,19 @@ export default async function Home({ params }: Props) {
               </a>
             </div>
           </div>
-          <Seats labels={locale === "fr" ? seatsFr : seatsEn} />
+          <ProductLayers
+            labels={{
+              need: t("need"),
+              rules: t("rules"),
+              code: t("code"),
+              product: t("product"),
+              layers: t("layers"),
+              assembled: t("assembled"),
+              assemble: t("assemble"),
+              separate: t("separate"),
+              illustration: t("illustration"),
+            }}
+          />
         </section>
         <section className="dark" id="approach">
           <div className="wrap section">

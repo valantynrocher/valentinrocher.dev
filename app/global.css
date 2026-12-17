@@ -179,6 +179,26 @@ figure svg {
   background-image: radial-gradient(#20282c2b 0.85px, transparent 1px);
   background-size: 18px 18px;
 }
+.layers .interface {
+  transform: translateY(36px) scale(0.75);
+}
+.layers .interface,
+.layers .product-label,
+.layers[data-assembled="true"] .guides,
+.layers[data-assembled="true"] .source-code {
+  opacity: 0;
+}
+.layers[data-assembled="true"] .model-layer {
+  transform: translateY(101px);
+}
+.layers[data-assembled="true"] .code-layer {
+  transform: translateY(202px);
+}
+.layers[data-assembled="true"] .interface,
+.layers[data-assembled="true"] .product-label {
+  transform: none;
+  opacity: 1;
+}
 figcaption {
   margin: 12px auto 0;
   width: 90%;
@@ -353,7 +373,11 @@ details small {
     font-size: min(22vw, 135px);
   }
   .hero {
-    padding: 50px 0;
+    padding: 42px 0 50px;
+    gap: 24px;
+  }
+  .layers figcaption {
+    margin-top: 6px;
   }
   .hero p {
     font-size: clamp(24px, 6.6vw, 33px);
@@ -400,6 +424,28 @@ details small {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .layers .code-layer,
+  .layers .model-layer {
+    transition: transform 0.52s cubic-bezier(0.65, 0, 0.25, 1);
+  }
+  .layers .interface,
+  .layers .product-label {
+    transition:
+      opacity 0.16s,
+      transform 0.24s;
+  }
+  .layers .guides,
+  .layers .source-code {
+    transition: opacity 0.2s 0.32s;
+  }
+  .layers[data-assembled="true"] .guides,
+  .layers[data-assembled="true"] .source-code {
+    transition-delay: 0s;
+  }
+  .layers[data-assembled="true"] .interface,
+  .layers[data-assembled="true"] .product-label {
+    transition-delay: 0.38s;
+  }
   html {
     scroll-behavior: smooth;
   }
