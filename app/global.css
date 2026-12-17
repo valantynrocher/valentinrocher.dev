@@ -116,8 +116,9 @@ button span {
   padding: clamp(46px, 4.4vw, 82px) 0 clamp(58px, 6vw, 102px);
 }
 h1 {
+  white-space: nowrap;
   font-size: min(11.45vw, 172px);
-  font-weight: 820;
+  font-weight: 800;
   letter-spacing: -0.06em;
   line-height: 0.91;
   margin-left: -0.065em;
@@ -140,7 +141,7 @@ h1 {
 }
 .hero p {
   font-size: clamp(26px, 2.52vw, 38px);
-  max-width: 21ch;
+  max-width: 14em;
   text-wrap: balance;
   line-height: 1.22;
   letter-spacing: -0.05em;
