@@ -4,7 +4,7 @@ Personal portfolio of **Valentin Rocher — Product Builder**.
 
 > **Du besoin métier au logiciel opérationnel.**
 
-**State:** strategy and product framing approved. Application implementation has not started.
+**State:** bilingual homepage prototype awaiting art-direction approval (gate 1).
 
 ## Purpose
 
@@ -27,4 +27,23 @@ This repository is **public**. Keep confidential professional source material, u
 
 ## Development
 
-The application has deliberately not been scaffolded. An autonomous execution workflow with two human acceptance gates (art direction and final release) is planned. Do not treat this README as authorization to publish the website or professional case studies.
+Use Node.js 24 and pnpm 11.10.0. Run `pnpm install --frozen-lockfile` and `pnpm dev`, then open [French](http://localhost:3000/fr) or [English](http://localhost:3000/en). The root redirects to French.
+
+Next.js statically generates the two routes in `app/[locale]`. The locale is resolved at build time with next-intl. Edit short strings in `content/{fr,en}.json` and the approach in the corresponding MDX files. The SVG interaction lives in `components/Seats.tsx` with its fictional rule in `components/access.ts`. Fonts are served locally. The pnpm configuration only sets dependency build permissions.
+
+## Checks
+
+```sh
+pnpm check
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm exec playwright install chromium --only-shell
+pnpm e2e
+```
+
+Playwright starts the production build on port 3210 and writes full-page captures to `test-results/`. The Quality workflow uploads them as the `chromium` artifact. For a local mobile audit with Chrome installed, run `pnpm start` after the build and, in another shell, `pnpm dlx lighthouse@13.8.0 http://localhost:3000/fr --chrome-flags="--headless" --output-path=./test-results/lighthouse.html`.
+
+## Review scope
+
+Try inviting a third member, accepting the invitation and replaying the example. Only acceptance consumes a seat in this scenario. Check both locales and contact prompts. The site uses `noindex` during review. Case titles are provisional, contact prompts do not send messages, and CV files, full demos and case studies are outside this slice. Production requires separate approval.
