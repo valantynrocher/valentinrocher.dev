@@ -1,0 +1,12 @@
+{
+  "demo": "Reconstitution pédagogique · Données fictives",
+  "people": "Membres",
+  "rules": "Accès",
+  "seats": "Sièges",
+  "invite": "Inviter",
+  "accept": "Accepter",
+  "reset": "Rejouer",
+  "initial": "2 membres actifs · 3 sièges payés",
+  "pending": "Invitation en attente · 1 siège libre",
+  "full": "Accès accordé · 3 sièges occupés sur 3"
+}

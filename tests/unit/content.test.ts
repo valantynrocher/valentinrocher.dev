@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { allocation, nextStage } from "../../components/access";
+import { allocation, nextStage } from "../../components/case-005/access";
+import seatsEn from "../../components/case-005/en.json";
+import seatsFr from "../../components/case-005/fr.json";
 import en from "../../content/en.json";
 import fr from "../../content/fr.json";
 
@@ -14,9 +16,12 @@ describe("three paid seats", () => {
     expect(nextStage.full).toBe("initial");
   });
 });
-it("content/*.json has matching keys and non-empty translations", () => {
+it.each([
+  ["homepage", fr, en],
+  ["CASE-005", seatsFr, seatsEn],
+] as const)("%s has matching keys and non-empty translations", (_, french, english) => {
   const schema = z.record(z.string(), z.string().trim().min(1));
-  schema.parse(fr);
-  schema.parse(en);
-  expect(Object.keys(fr).sort()).toEqual(Object.keys(en).sort());
+  schema.parse(french);
+  schema.parse(english);
+  expect(Object.keys(french).sort()).toEqual(Object.keys(english).sort());
 });

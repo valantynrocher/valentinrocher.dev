@@ -29,7 +29,9 @@ This repository is **public**. Keep confidential professional source material, u
 
 Use Node.js 24 and pnpm 11.10.0. Run `pnpm install --frozen-lockfile` and `pnpm dev`, then open [French](http://localhost:3000/fr) or [English](http://localhost:3000/en). The root redirects to French.
 
-Next.js statically generates the two routes in `app/[locale]`. The locale is resolved at build time with next-intl. Edit short strings in `content/{fr,en}.json` and the approach in the corresponding MDX files. The SVG interaction lives in `components/Seats.tsx` with its fictional rule in `components/access.ts`. Fonts are served locally. The pnpm configuration only sets dependency build permissions.
+Next.js statically generates the two routes in `app/[locale]`. The locale is resolved at build time with next-intl. Edit short strings in `content/{fr,en}.json` and the approach in the corresponding MDX files. Fonts are served locally. The pnpm configuration only sets dependency build permissions.
+
+`components/case-005/` keeps the Seats illustration, its fictional allocation rule and both sets of labels together for the future self-service SaaS demo.
 
 ## Checks
 
