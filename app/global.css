@@ -543,6 +543,57 @@ nav [aria-current] {
 .feature:hover .line {
   text-decoration-color: currentColor;
 }
+.feature .draft {
+  margin: 16px 0 0;
+}
+.chapter,
+.decisions li {
+  align-items: start;
+  border-top: 1px solid #20282c70;
+}
+.chapter ul {
+  list-style: disc;
+  padding-left: 1.25em;
+  font-size: clamp(17px, 1.35vw, 21px);
+  font-weight: 650;
+}
+.chapter li {
+  padding-block: 0.3em;
+}
+.chapter li::marker {
+  color: var(--pink);
+}
+.decisions {
+  padding: 5%;
+  background: var(--color-ink);
+  color: var(--paper);
+}
+.decisions h2 {
+  margin: 0 0 1em;
+  color: var(--yellow);
+}
+.decisions li {
+  border-color: #ffffff60;
+  padding-block: clamp(24px, 3vw, 48px);
+  row-gap: 0;
+}
+.decisions li:last-child {
+  padding-bottom: 0;
+}
+.decisions h3 {
+  font-size: clamp(22px, 2.2vw, 34px);
+  line-height: 1.2;
+  margin-top: 16px;
+}
+.decisions small {
+  color: var(--pink);
+  font-size: 0.65em;
+  margin-bottom: 0.7em;
+}
+.choice h2 {
+  color: var(--yellow);
+  margin-top: 0;
+}
 .draft {
   margin: 36px 0 16px;
   padding-left: 12px;

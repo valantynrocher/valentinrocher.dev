@@ -1,6 +1,13 @@
 import type { Locale } from "../i18n/locales";
 export const cases = ["access", "data", "agents", "modules", "budget"] as const;
 export type Story = (typeof cases)[number];
+export const publication = {
+  access: "approved",
+  data: "draft",
+  agents: "draft",
+  modules: "draft",
+  budget: "draft",
+} as const satisfies Record<Story, "approved" | "draft">;
 export const sources = {
   access: "Neylia V2",
   data: "Neylia V1 / V2",

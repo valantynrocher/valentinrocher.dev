@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import en from "../content/en.json";
 import fr from "../content/fr.json";
-import { cases, indexable, type Page, sources, url } from "../content/site";
+import { cases, indexable, type Page, publication, sources, url } from "../content/site";
 import { type Locale, site } from "../i18n/locales";
 import { Diagram } from "./Diagram";
 import { Header } from "./Header";
@@ -101,7 +101,6 @@ export function Selection({ locale, selected = false }: Props & { selected?: boo
   const t = copy[locale];
   return (
     <>
-      <small className="draft">{t.draft}</small>
       {cases.slice(0, selected ? 3 : 5).map((id, i) => {
         const Heading = selected ? "h3" : "h2";
         return (
@@ -111,6 +110,7 @@ export function Selection({ locale, selected = false }: Props & { selected?: boo
                 0{i + 1} / {sources[id] ?? t.methodology}
               </small>
               <Heading>{t[`${id}Title`]}</Heading>
+              {publication[id] === "draft" && <small className="draft">{t.draft}</small>}
               {!selected && <p>{t[`${id}Context`]}</p>}
               <span className="line">{t.read} ↗</span>
             </div>

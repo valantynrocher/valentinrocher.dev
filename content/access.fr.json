@@ -1,0 +1,69 @@
+{
+  "subtitle": "Neylia V2 · SaaS B2B · Product Engineering · Full-stack",
+  "intro": {
+    "heading": "Introduction — Au-delà du paiement, construire l'autonomie",
+    "paragraphs": [
+      "Pour Neylia V2, l'enjeu était de construire un parcours complet en libre-service : créer son espace de travail, souscrire une offre, inviter ses collaborateurs et gérer son abonnement sans intervention systématique de l'équipe interne.",
+      "L'intégration d'un prestataire de paiement n'était qu'une partie de la réponse. Il fallait avant tout concevoir les règles métier permettant cette autonomie."
+    ]
+  },
+  "role": {
+    "heading": "Mon rôle",
+    "paragraphs": [
+      "J'ai pris en charge la conception fonctionnelle et le développement du périmètre SaaS, à partir des orientations commerciales définies collectivement.",
+      "Mon autonomie couvrait la clarification des besoins, la modélisation des règles métier, la conception des parcours utilisateurs et leur implémentation technique.",
+      "Des démonstrations internes régulières permettaient de confronter mes décisions aux attentes métier."
+    ]
+  },
+  "choices": "Trois arbitrages structurants",
+  "decisions": [
+    {
+      "heading": "Séparer la facturation des droits d'accès",
+      "paragraphs": [
+        "Un siège souscrit représente une capacité financée par l'entreprise, indépendamment de l'identité du collaborateur qui l'utilise.",
+        "Cette distinction permet de gérer les mouvements au sein d'une équipe sans faire dépendre l'abonnement de chaque utilisateur."
+      ]
+    },
+    {
+      "heading": "Distinguer invitation et appartenance",
+      "paragraphs": [
+        "Une personne invitée n'est pas encore un membre actif.",
+        "Le logiciel doit donc gérer explicitement les différentes étapes de son arrivée, les droits d'accès et la capacité disponible."
+      ]
+    },
+    {
+      "heading": "Simplifier les parcours sans simplifier abusivement les règles",
+      "paragraphs": [
+        "Lorsqu'un siège supplémentaire est nécessaire, l'utilisateur peut augmenter sa capacité et attribuer le siège au sein d'un même parcours.",
+        "La complexité métier est prise en charge par le logiciel plutôt que reportée sur l'utilisateur."
+      ]
+    }
+  ],
+  "delivery": "De la conception à la mise en production",
+  "lead": "J'ai conçu et développé les fonctionnalités nécessaires à ce parcours :",
+  "billing": "Neylia conserve la maîtrise de ses règles métier et de ses droits d'accès, tandis que Stripe prend en charge les opérations de paiement et de facturation.",
+  "features": [
+    "Inscription et création autonome d'espaces de travail.",
+    "Gestion des utilisateurs, invitations et rôles.",
+    "Éligibilité aux espaces gratuits et bêta.",
+    "Intégration de Stripe et facturation par siège.",
+    "Gestion du cycle de vie des abonnements.",
+    "Modification de capacité, renouvellement et résiliation.",
+    "Portail client et administration interne."
+  ],
+  "outcome": {
+    "heading": "Un produit opérationnel",
+    "paragraphs": [
+      "Le parcours SaaS est désormais en production.",
+      "Les entreprises peuvent créer leur espace, souscrire une offre, effectuer un paiement réel et administrer leur abonnement en autonomie.",
+      "Le produit dispose ainsi des fonctionnalités nécessaires à sa commercialisation en libre-service."
+    ]
+  },
+  "lesson": {
+    "heading": "Ce que j'en retiens",
+    "paragraphs": [
+      "L'autonomie d'un produit repose sur sa capacité à prendre en charge les situations métier qu'une intervention humaine résolvait auparavant.",
+      "C'est à cette articulation entre compréhension métier, conception produit et ingénierie logicielle que je souhaite apporter ma valeur."
+    ]
+  }
+}

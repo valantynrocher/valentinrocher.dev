@@ -6,8 +6,32 @@ import seatsFr from "../../components/case-005/fr.json";
 import { type Entry, project } from "../../components/case-006/catalog";
 import catalogEn from "../../components/case-006/en.json";
 import catalogFr from "../../components/case-006/fr.json";
+import studyEn from "../../content/access.en.json";
+import studyFr from "../../content/access.fr.json";
 import en from "../../content/en.json";
 import fr from "../../content/fr.json";
+
+it.each([
+  ["fr", studyFr],
+  ["en", studyEn],
+] as const)("CASE-005 has complete %s copy", (_, study) => {
+  const line = z.string().trim().min(1);
+  const section = (count: number) =>
+    z.strictObject({ heading: line, paragraphs: z.array(line).length(count) });
+  z.strictObject({
+    subtitle: line,
+    intro: section(2),
+    role: section(3),
+    choices: line,
+    decisions: z.array(section(2)).length(3),
+    delivery: line,
+    lead: line,
+    features: z.array(line).length(7),
+    billing: line,
+    outcome: section(3),
+    lesson: section(2),
+  }).parse(study);
+});
 
 describe("access", () => {
   it("blocks acceptance without a seat or invitation", () => {

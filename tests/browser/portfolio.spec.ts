@@ -1,16 +1,64 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { pages, profile, url } from "../../content/site";
+import studyEn from "../../content/access.en.json";
+import studyFr from "../../content/access.fr.json";
+import en from "../../content/en.json";
+import fr from "../../content/fr.json";
+import { cases, pages, profile, url } from "../../content/site";
 import { site } from "../../i18n/locales";
 
 for (const locale of ["fr", "en"] as const) {
   const other = locale === "fr" ? "en" : "fr";
+  const t = locale === "fr" ? fr : en;
+  const study = locale === "fr" ? studyFr : studyEn;
   for (const key of pages.filter((p) => p !== "home")) {
     test(`${locale} / ${key}`, async ({ page }, info) => {
       const path = url(locale, key);
       const response = await page.goto(path);
       expect(response?.status()).toBe(200);
       await expect(page.locator("h1")).toHaveCount(1);
+      if (key === "access") {
+        const article = page.locator("article");
+        await expect(article.locator("h1")).toHaveText(t.accessTitle);
+        await expect(article.locator("h2")).toHaveText([
+          study.intro.heading,
+          study.role.heading,
+          study.choices,
+          study.delivery,
+          study.outcome.heading,
+          study.lesson.heading,
+        ]);
+        await expect(article.locator("ol h3")).toHaveCount(3);
+        await expect(article.locator("ul li")).toHaveText(study.features);
+        for (const line of [
+          study.subtitle,
+          t.accessContext,
+          ...study.intro.paragraphs,
+          ...study.role.paragraphs,
+          ...study.decisions.flatMap((d) => [d.heading, ...d.paragraphs]),
+          study.lead,
+          study.billing,
+          ...study.outcome.paragraphs,
+          ...study.lesson.paragraphs,
+        ]) {
+          await expect(article).toContainText(line);
+        }
+        for (const warning of [t.draft, t.verify, t.permission, t.proof]) {
+          await expect(article).not.toContainText(warning);
+        }
+        await expect(article).not.toContainText(
+          /à documenter|non établie?s?|unverified|Document the workspace/i,
+        );
+        await expect(article.locator("#demo small")).toHaveText(/données fictives|fictional data/i);
+      } else if (key === "work") {
+        await expect(page.locator(".feature .draft")).toHaveText(Array(4).fill(t.draft));
+        await expect(page.locator(`.feature[href="${url(locale, "access")}"] .draft`)).toHaveCount(
+          0,
+        );
+      } else if (cases.some((id) => id === key)) {
+        await expect(page.locator("article .draft")).toHaveText(t.draft);
+        await expect(page.locator("article")).toContainText(t.permission);
+      }
       await expect(page.locator("html")).toHaveAttribute("lang", locale);
       await expect(page.locator("link[rel=canonical]")).toHaveAttribute("href", site + path);
       await expect(page.locator(`link[hreflang=${other}]`)).toHaveAttribute(
@@ -36,8 +84,10 @@ for (const locale of ["fr", "en"] as const) {
     });
   }
   test(`${locale} / invitation with no capacity`, async ({ page }) => {
-    await page.goto(`${url(locale, "access")}#demo`);
+    await page.goto(url(locale, "access"));
+    await page.locator(".intro .primary").click();
     const lab = page.locator("#demo");
+    await expect(lab).toBeInViewport();
     const button = lab.getByRole("button").first();
     await button.press("Enter");
     await expect(lab.locator("dd")).toHaveText(["2", "2", "1", "0"]);

@@ -1,4 +1,6 @@
-import { cases, type Page, profile, type Story, sources, url } from "../content/site";
+import studyEn from "../content/access.en.json";
+import studyFr from "../content/access.fr.json";
+import { cases, type Page, profile, publication, type Story, sources, url } from "../content/site";
 import type { Locale } from "../i18n/locales";
 import seatsEn from "./case-005/en.json";
 import seatsFr from "./case-005/fr.json";
@@ -147,15 +149,86 @@ function Method({ locale }: Props) {
     </div>
   );
 }
-function Study({ locale, id }: Props & { id: Story }) {
+function Paragraphs({ lines }: { lines: string[] }) {
+  return lines.map((line) => <p key={line}>{line}</p>);
+}
+
+function AccessStudy({ locale }: Props) {
   const t = copy[locale];
-  const next = cases[(cases.indexOf(id) + 1) % cases.length];
+  const study = locale === "fr" ? studyFr : studyEn;
   return (
-    <article>
-      <a className="line" href={url(locale, "work")}>
-        ← {t.work}
-      </a>
-      <small className="draft">{t.draft}</small>
+    <>
+      <h1>{t.accessTitle}</h1>
+      <small>{study.subtitle}</small>
+      <section className="spread intro">
+        <div>
+          <h2>{study.intro.heading}</h2>
+          <p>{t.accessContext}</p>
+          <Paragraphs lines={study.intro.paragraphs} />
+          <a href="#demo" className="primary">
+            {t.tryIt} ↓
+          </a>
+        </div>
+        <div>
+          <Diagram story="access" t={t} />
+          <small>{t.fiction}</small>
+        </div>
+      </section>
+      <section className="spread chapter">
+        <h2>{study.role.heading}</h2>
+        <div>
+          <Paragraphs lines={study.role.paragraphs} />
+        </div>
+      </section>
+      <section className="decisions">
+        <h2>{study.choices}</h2>
+        <ol>
+          {study.decisions.map((decision, i) => (
+            <li className="spread" key={decision.heading}>
+              <h3>
+                <small aria-hidden="true">0{i + 1}</small>
+                {decision.heading}
+              </h3>
+              <div>
+                <Paragraphs lines={decision.paragraphs} />
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+      <section id="demo">
+        <Seats labels={locale === "fr" ? seatsFr : seatsEn} />
+      </section>
+      <section className="spread chapter">
+        <h2>{study.delivery}</h2>
+        <div>
+          <p>{study.lead}</p>
+          <ul>
+            {study.features.map((feature) => (
+              <li key={feature}>{feature}</li>
+            ))}
+          </ul>
+          <p>{study.billing}</p>
+        </div>
+      </section>
+      <section className="spread chapter">
+        <h2>{study.outcome.heading}</h2>
+        <div>
+          <Paragraphs lines={study.outcome.paragraphs} />
+        </div>
+      </section>
+      <section className="choice">
+        <h2>{study.lesson.heading}</h2>
+        <Paragraphs lines={study.lesson.paragraphs} />
+      </section>
+    </>
+  );
+}
+
+function DraftStudy({ locale, id }: Props & { id: Exclude<Story, "access"> }) {
+  const t = copy[locale];
+  return (
+    <>
       <small>{sources[id] ?? t.methodology}</small>
       <h1>{title(id, t)}</h1>
       <div className="spread intro">
@@ -164,7 +237,7 @@ function Study({ locale, id }: Props & { id: Story }) {
           <p>{t[`${id}Context`]}</p>
           <h2>{t.problem}</h2>
           <p>{t[`${id}Problem`]}</p>
-          {(id === "access" || id === "data") && (
+          {id === "data" && (
             <a href="#demo" className="primary">
               {t.tryIt} ↓
             </a>
@@ -179,11 +252,6 @@ function Study({ locale, id }: Props & { id: Story }) {
         <small>{t.choice}</small>
         <p>{t[`${id}Choice`]}</p>
       </div>
-      {id === "access" && (
-        <section id="demo">
-          <Seats labels={locale === "fr" ? seatsFr : seatsEn} />
-        </section>
-      )}
       {id === "data" && (
         <section id="demo">
           <Catalog labels={locale === "fr" ? catalogFr : catalogEn} />
@@ -214,6 +282,19 @@ function Study({ locale, id }: Props & { id: Story }) {
           <small>{t.permission}</small>
         </div>
       </div>
+    </>
+  );
+}
+function Study({ locale, id }: Props & { id: Story }) {
+  const t = copy[locale];
+  const next = cases[(cases.indexOf(id) + 1) % cases.length];
+  return (
+    <article>
+      <a className="line" href={url(locale, "work")}>
+        ← {t.work}
+      </a>
+      {publication[id] === "draft" && <small className="draft">{t.draft}</small>}
+      {id === "access" ? <AccessStudy locale={locale} /> : <DraftStudy locale={locale} id={id} />}
       <a className="intent" href={url(locale, next)}>
         <div>
           <small>{t.next}</small>

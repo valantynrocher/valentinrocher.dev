@@ -1,0 +1,69 @@
+{
+  "subtitle": "Neylia V2 · B2B SaaS · Product Engineering · Full-stack",
+  "intro": {
+    "heading": "Building autonomy beyond payments",
+    "paragraphs": [
+      "For Neylia V2, the challenge was to build a complete self-service experience: creating a workspace, subscribing to a plan, inviting colleagues and managing a subscription without relying on the internal team at every step.",
+      "Integrating a payment provider was only part of the solution. The real challenge was designing the business rules that would make this autonomy possible."
+    ]
+  },
+  "role": {
+    "heading": "My role",
+    "paragraphs": [
+      "I took ownership of the functional design and development of the SaaS capabilities, working from commercial objectives defined collectively.",
+      "My responsibilities included clarifying requirements, modelling business rules, designing user journeys and implementing them across the stack.",
+      "Regular internal demonstrations helped align my decisions with business expectations."
+    ]
+  },
+  "choices": "Three key design decisions",
+  "decisions": [
+    {
+      "heading": "Separating billing from access",
+      "paragraphs": [
+        "A paid seat represents capacity purchased by a business, independently of the person using it.",
+        "This distinction allows teams to manage employee changes without tying their subscription to individual users."
+      ]
+    },
+    {
+      "heading": "Distinguishing invitations from membership",
+      "paragraphs": [
+        "An invited person is not yet an active member.",
+        "The software must explicitly handle the different stages of joining a workspace, access rights and available capacity."
+      ]
+    },
+    {
+      "heading": "Simplifying user journeys without oversimplifying business rules",
+      "paragraphs": [
+        "When an additional seat is required, users can increase their capacity and assign the seat within a single journey.",
+        "The software handles the underlying complexity rather than passing it on to the user."
+      ]
+    }
+  ],
+  "delivery": "From design to production",
+  "lead": "I designed and developed the capabilities required to support this experience:",
+  "billing": "Neylia retains control over its business rules and access permissions, while Stripe handles payment and billing operations.",
+  "features": [
+    "Self-service registration and workspace creation.",
+    "User, invitation and role management.",
+    "Eligibility rules for free and beta workspaces.",
+    "Stripe integration and seat-based billing.",
+    "Subscription lifecycle management.",
+    "Capacity changes, renewals and cancellations.",
+    "Customer portal and internal administration."
+  ],
+  "outcome": {
+    "heading": "An operational product",
+    "paragraphs": [
+      "The self-service SaaS experience is now live in production.",
+      "Businesses can create a workspace, subscribe to a plan, make a real payment and manage their subscription independently.",
+      "The product now has the capabilities required to support self-service commercialization."
+    ]
+  },
+  "lesson": {
+    "heading": "What I learned",
+    "paragraphs": [
+      "Product autonomy depends on the software's ability to handle business situations that previously required human intervention.",
+      "Bringing together business understanding, product design and software engineering is where I aim to create value."
+    ]
+  }
+}
