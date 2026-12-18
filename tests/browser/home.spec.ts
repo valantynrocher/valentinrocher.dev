@@ -32,7 +32,7 @@ for (const [locale, assemble, separate, layers, product] of [
     await page.goto(`/${locale}`);
     await page.evaluate(() => document.fonts.ready);
     const figure = page.getByRole("figure");
-    const button = figure.getByRole("button");
+    const button = figure.getByRole("button", { name: new RegExp(`^(${assemble}|${separate})$`) });
     const status = figure.getByRole("status");
     const ui = figure.locator(".interface");
     await expect(button).toHaveAccessibleName(assemble);
@@ -46,6 +46,7 @@ for (const [locale, assemble, separate, layers, product] of [
     await expect(button).toHaveAccessibleName(separate);
     if (isMobile) {
       await expect(page.locator("html")).toHaveCSS("scroll-behavior", "auto");
+      await expect(figure.locator(".motion-toggle")).toBeHidden();
       expect(await figure.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
     }
     await expect(ui).toHaveCSS("opacity", "1");
@@ -63,12 +64,57 @@ for (const [locale, assemble, separate, layers, product] of [
     await expect(figure.locator(".source-code")).toHaveCSS("opacity", "1");
   });
 }
+test("idle motion can be paused and assembly remains usable", async ({ page, isMobile }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  if (isMobile) await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/fr");
+  await page.evaluate(() => document.fonts.ready);
+  const figure = page.getByRole("figure");
+  const code = figure.locator(".code-layer");
+  const toggle = figure.locator(".motion-toggle");
+  await expect(code).toHaveCSS("animation-play-state", "running");
+  const lift = () => code.evaluate((el) => getComputedStyle(el).translate);
+  const start = await lift();
+  await expect.poll(lift).not.toBe(start);
+  await expect(toggle).toHaveAccessibleName(/Suspendre/);
+  await toggle.press("Space");
+  await expect(toggle).toHaveAccessibleName(/Reprendre/);
+  await expect(code).toHaveCSS("animation-play-state", "paused");
+  await figure.getByRole("button", { name: "Assembler" }).click();
+  await expect(figure.locator(".interface")).toHaveCSS("opacity", "1");
+  expect(
+    await figure
+      .locator("svg[role=img]")
+      .evaluate((svg) =>
+        svg.getAnimations({ subtree: true }).some((animation) => animation.playState === "running"),
+      ),
+  ).toBe(false);
+  await figure.getByRole("button", { name: "Décomposer" }).click();
+  await toggle.press("Enter");
+  await expect(code).toHaveCSS("animation-play-state", "running");
+  await figure.getByRole("button", { name: "Assembler" }).click();
+  await expect(figure.locator(".product-check")).toHaveCSS("stroke-dashoffset", "0px");
+  await expect(figure.locator(".interface")).toHaveCSS("opacity", "1");
+  await expect(code).toHaveCSS("translate", "0px");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    page.viewportSize()?.width,
+  );
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(toggle).toBeHidden();
+  await figure.getByRole("button", { name: "Décomposer" }).click();
+  await expect(figure.locator(".source-code")).toHaveCSS("opacity", "1");
+  expect(await figure.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
+});
 for (const locale of ["fr", "en"])
   test(`${locale} layout and accessibility`, async ({ page, isMobile }, info) => {
     await page.goto(`/${locale}`);
     await page.evaluate(() => document.fonts.ready);
     await expect(page.locator(".pillars h3")).toHaveCount(3);
-    await page.screenshot({ path: info.outputPath(`${locale}.png`), fullPage: true });
+    await page.screenshot({
+      path: info.outputPath(`${locale}.png`),
+      fullPage: true,
+      animations: "disabled",
+    });
     const { violations } = await new AxeBuilder({ page }).analyze();
     expect(violations.map((v) => [v.id, v.nodes.map((n) => n.target)])).toEqual([]);
     for (const width of [320, 360, 375, 390, 430, 768, 820, 1024, 1280]) {

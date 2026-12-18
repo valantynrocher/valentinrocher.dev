@@ -174,13 +174,24 @@ figcaption button:hover {
   background: var(--pink);
   color: var(--color-ink);
 }
-figure svg {
+figure > svg {
   width: 100%;
   background-image: radial-gradient(#20282c2b 0.85px, transparent 1px);
   background-size: 18px 18px;
 }
 .layers .interface {
-  transform: translateY(36px) scale(0.75);
+  transform: translateY(28px) scale(0.84);
+}
+.layers .motion-toggle {
+  display: none;
+  min-width: 32px;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+}
+.layers .motion-toggle:hover {
+  background: var(--pink);
 }
 .layers .interface,
 .layers .product-label,
@@ -423,28 +434,95 @@ details small {
     row-gap: 16px;
   }
 }
+/* Fade the lift to zero from any point in the cycle as the plates meet. */
+@property --layer-lift {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes layer-breath {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 var(--layer-lift);
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
-  .layers .code-layer,
+  .layers .motion-toggle {
+    display: inline-flex;
+  }
+  .layers .plane {
+    animation: layer-breath 6.4s ease-in-out infinite;
+  }
+  .layers .need-layer {
+    --layer-lift: -3px;
+    animation-delay: -2.4s;
+  }
   .layers .model-layer {
-    transition: transform 0.52s cubic-bezier(0.65, 0, 0.25, 1);
+    --layer-lift: -6px;
+    animation-delay: -1.6s;
   }
-  .layers .interface,
-  .layers .product-label {
-    transition:
-      opacity 0.16s,
-      transform 0.24s;
+  .layers .code-layer {
+    --layer-lift: -10px;
+    animation-delay: -0.8s;
   }
-  .layers .guides,
-  .layers .source-code {
-    transition: opacity 0.2s 0.32s;
+  .layers[data-assembled="true"] .plane {
+    --layer-lift: 0px;
   }
-  .layers[data-assembled="true"] .guides,
-  .layers[data-assembled="true"] .source-code {
-    transition-delay: 0s;
+  .layers:is([data-paused="true"], [data-assembled="true"]) .plane {
+    animation-play-state: paused;
   }
-  .layers[data-assembled="true"] .interface,
-  .layers[data-assembled="true"] .product-label {
-    transition-delay: 0.38s;
+  .layers[data-paused="false"] {
+    .plane {
+      transition:
+        transform 480ms cubic-bezier(0.55, 0, 0.2, 1),
+        --layer-lift 320ms ease;
+    }
+    .model-layer {
+      transition-delay: 90ms, 0ms;
+    }
+    .interface {
+      transition:
+        opacity 140ms,
+        transform 180ms ease-in;
+    }
+    .product-label {
+      transition: opacity 120ms;
+    }
+    .guides,
+    .source-code {
+      transition: opacity 200ms 340ms;
+    }
+    .product-check {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+    &[data-assembled="true"] {
+      .model-layer {
+        transition-delay: 0ms;
+      }
+      .code-layer {
+        transition-delay: 90ms, 0ms;
+      }
+      .guides,
+      .source-code {
+        transition-delay: 0ms;
+      }
+      .interface {
+        transition:
+          opacity 170ms 430ms,
+          transform 280ms cubic-bezier(0.2, 0.7, 0.25, 1) 430ms;
+      }
+      .product-label {
+        transition-delay: 580ms;
+      }
+      .product-check {
+        stroke-dashoffset: 0;
+        transition: stroke-dashoffset 180ms ease-out 620ms;
+      }
+    }
   }
   html {
     scroll-behavior: smooth;

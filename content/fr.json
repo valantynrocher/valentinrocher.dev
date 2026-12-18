@@ -16,6 +16,8 @@
   "assembled": "Produit assemblé",
   "assemble": "Assembler",
   "separate": "Décomposer",
+  "pauseMotion": "Suspendre les animations de l’illustration",
+  "resumeMotion": "Reprendre les animations de l’illustration",
   "illustration": "Le fil emmêlé du besoin se précise en règles métier. Le code les traduit en actions dans une interface.",
   "approachTitle": "Ma façon de construire",
   "workTitle": "Réalisations choisies",

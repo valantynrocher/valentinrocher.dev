@@ -65,6 +65,8 @@ export default async function Home({ params }: Props) {
               assembled: t("assembled"),
               assemble: t("assemble"),
               separate: t("separate"),
+              pauseMotion: t("pauseMotion"),
+              resumeMotion: t("resumeMotion"),
               illustration: t("illustration"),
             }}
           />

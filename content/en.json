@@ -16,6 +16,8 @@
   "assembled": "Working product",
   "assemble": "Assemble",
   "separate": "Show layers",
+  "pauseMotion": "Pause illustration animations",
+  "resumeMotion": "Resume illustration animations",
   "illustration": "A tangled thread represents an unclear business need. As the rules take shape, code turns them into actions in an interface.",
   "approachTitle": "How I build",
   "workTitle": "Selected work",

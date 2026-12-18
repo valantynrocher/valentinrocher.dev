@@ -11,6 +11,8 @@ type Labels = Record<
   | "assembled"
   | "assemble"
   | "separate"
+  | "pauseMotion"
+  | "resumeMotion"
   | "illustration",
   string
 >;
@@ -102,7 +104,7 @@ function Interface() {
         ))}
         <path d="M232 18H254" strokeWidth="4" />
         <rect x="23" y="61" width="80" height="80" rx="9" fill="var(--yellow)" />
-        <path d="M42 100 58 116 85 84" strokeWidth="9" />
+        <path className="product-check" d="M42 100 58 116 85 84" strokeWidth="9" pathLength="1" />
         <path d="M126 78H246M126 100H213M126 122H188" strokeWidth="8" />
         <rect x="23" y="161" width="224" height="27" rx="5" fill="currentColor" />
         <path d="M48 174H126" stroke="var(--paper)" strokeWidth="5" />
@@ -122,8 +124,10 @@ function Interface() {
 
 export function ProductLayers({ labels }: { labels: Labels }) {
   const [assembled, setAssembled] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const motionLabel = paused ? labels.resumeMotion : labels.pauseMotion;
   return (
-    <figure className="layers" data-assembled={assembled}>
+    <figure className="layers" data-assembled={assembled} data-paused={paused}>
       <svg
         viewBox="0 6 600 540"
         role="img"
@@ -145,17 +149,19 @@ export function ProductLayers({ labels }: { labels: Labels }) {
         </g>
         <g transform="translate(300 400)">
           <path d={face} transform="translate(0 34)" fill="currentColor" />
-          <Layer color="var(--yellow)" />
-          <Thread />
+          <g className="plane need-layer">
+            <Layer color="var(--yellow)" />
+            <Thread />
+          </g>
         </g>
         <g transform="translate(300 275)">
-          <g className="model-layer">
+          <g className="plane model-layer">
             <Layer color="var(--coral)" />
             <Rules />
           </g>
         </g>
         <g transform="translate(300 150)">
-          <g className="code-layer">
+          <g className="plane code-layer">
             <Layer color="var(--pink)" />
             <Code />
             <Interface />
@@ -163,12 +169,12 @@ export function ProductLayers({ labels }: { labels: Labels }) {
         </g>
         <g strokeWidth="1.5" fontSize="24" textAnchor="middle">
           <g className="guides">
-            <path d="M435 119 495 85H578M155 293 89 256H14M431 420 501 382H586" />
+            <path d="M435 127 495 93H578M155 293 89 256H14M431 420 501 382H586" />
             <g fill="currentColor" stroke="none">
-              <circle cx="435" cy="119" r="5" />
+              <circle cx="435" cy="127" r="5" />
               <circle cx="155" cy="293" r="5" />
               <circle cx="431" cy="420" r="5" />
-              <text x="535" y="74">
+              <text x="535" y="82">
                 {labels.code}
               </text>
               <text x="55" y="245">
@@ -191,10 +197,23 @@ export function ProductLayers({ labels }: { labels: Labels }) {
         </g>
       </svg>
       <figcaption className="flex items-center justify-between gap-2">
-        <span role="status">{assembled ? labels.assembled : labels.layers}</span>
+        <span role="status" className="mr-auto">
+          {assembled ? labels.assembled : labels.layers}
+        </span>
         <button type="button" onClick={() => setAssembled(!assembled)}>
           {assembled ? labels.separate : labels.assemble}
           <span aria-hidden="true">{assembled ? "↑" : "↓"}</span>
+        </button>
+        <button
+          type="button"
+          className="motion-toggle"
+          aria-label={motionLabel}
+          title={motionLabel}
+          onClick={() => setPaused(!paused)}
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d={paused ? "M3 1 15 8 3 15Z" : "M3 2H6V14H3ZM10 2H13V14H10Z"} />
+          </svg>
         </button>
       </figcaption>
     </figure>
