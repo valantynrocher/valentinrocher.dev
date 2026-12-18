@@ -1,23 +1,19 @@
 import { allocation, initial, transition } from "./access";
 
-// Each chapter resolves from the preceding result, including the failed attempt.
-// Seeking is a lookup, so replaying a scene cannot repeat a business operation.
 const invitation = transition(initial, "invite");
-const blocked = transition(invitation, "accept");
-const expanded = transition(blocked, "expand");
-const member = transition(expanded, "accept");
+const member = transition(invitation, "accept");
+const assigned = transition(member, "buyAndAssign");
 
+// Refresh only reveals the new rights. It never purchases or assigns a seat.
 export const scenes = [
-  { id: "team", result: initial, actionMs: 0, readMs: 6000 },
-  { id: "invite", result: invitation, actionMs: 1700, readMs: 6200 },
-  { id: "blocked", result: blocked, actionMs: 1250, readMs: 6200 },
-  { id: "expand", result: expanded, actionMs: 950, readMs: 6200 },
-  { id: "join", result: member, actionMs: 1450, readMs: 6200 },
-  { id: "summary", result: member, actionMs: 0, readMs: 0 },
+  { id: "invite", result: invitation, actionMs: 1800, readMs: 6000 },
+  { id: "accept", result: member, actionMs: 1250, readMs: 7600 },
+  { id: "expand", result: assigned, actionMs: 1200, readMs: 7800 },
+  { id: "refresh", result: assigned, actionMs: 1100, readMs: 6200 },
+  { id: "summary", result: assigned, actionMs: 0, readMs: 0 },
 ] as const;
-export type Scene = (typeof scenes)[number]["id"];
 export const last = scenes.length - 1;
 
 export function snapshot(index: number, acting: boolean) {
-  return allocation(scenes[acting ? index - 1 : index].result);
+  return allocation(acting ? (scenes[index - 1]?.result ?? initial) : scenes[index].result);
 }

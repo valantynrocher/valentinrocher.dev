@@ -1,13 +1,18 @@
-type State = { active: 2 | 3; paid: 2 | 3; invited: 0 | 1 };
-export const initial: State = { active: 2, paid: 2, invited: 0 };
+// Léa and Noé already have seats. Sam can join without one.
+type State = "outside" | "invited" | "member" | "assigned";
+export const initial: State = "outside";
+
 export function allocation(state: State) {
-  return { ...state, free: state.paid - state.active };
+  const active = state === "member" || state === "assigned" ? 3 : 2;
+  const assigned = state === "assigned" ? 3 : 2;
+  // This scenario buys the extra seat and assigns it in one operation.
+  const paid = state === "assigned" ? 3 : 2;
+  return { active, assigned, paid, invited: state === "invited" ? 1 : 0, free: paid - assigned };
 }
-// One prospective member. A pending invitation never reserves a seat.
-export function transition(state: State, action: "accept" | "invite" | "expand"): State {
-  if (action === "expand") return { ...state, paid: 3 };
-  if (action === "invite" && state.active === 2) return { ...state, invited: 1 };
-  if (action === "accept" && state.invited && allocation(state).free > 0)
-    return { ...state, active: 3, invited: 0 };
+
+export function transition(state: State, action: "invite" | "accept" | "buyAndAssign"): State {
+  if (state === "outside" && action === "invite") return "invited";
+  if (state === "invited" && action === "accept") return "member";
+  if (state === "member" && action === "buyAndAssign") return "assigned";
   return state;
 }

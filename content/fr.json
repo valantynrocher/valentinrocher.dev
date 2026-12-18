@@ -132,5 +132,5 @@
   "review": "Relecture",
   "nameField": "Nom",
   "capacityField": "Capacité",
-  "seatField": "Siège libre"
+  "seatField": "Siège attribué"
 }

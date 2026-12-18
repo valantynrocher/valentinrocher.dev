@@ -35,33 +35,38 @@ it.each([
 });
 
 describe("access", () => {
-  it("plays the failed attempt before adding capacity and activating Sam", () => {
+  it("counts active members independently from assigned seats", () => {
+    const invited = { paid: 2, assigned: 2, active: 2, invited: 1, free: 0 };
+    const accepted = { ...invited, active: 3, invited: 0 };
+    const assigned = { ...accepted, paid: 3, assigned: 3 };
     expect(scenes.map((_, i) => snapshot(i, false))).toEqual([
-      { paid: 2, active: 2, invited: 0, free: 0 },
-      { paid: 2, active: 2, invited: 1, free: 0 },
-      { paid: 2, active: 2, invited: 1, free: 0 },
-      { paid: 3, active: 2, invited: 1, free: 1 },
-      { paid: 3, active: 3, invited: 0, free: 0 },
-      { paid: 3, active: 3, invited: 0, free: 0 },
+      invited,
+      accepted,
+      assigned,
+      assigned,
+      assigned,
     ]);
     scenes.forEach(({ actionMs }, i) => {
-      if (actionMs) expect(snapshot(i, true)).toEqual(snapshot(i - 1, false));
+      if (actionMs)
+        expect(snapshot(i, true)).toEqual(i ? snapshot(i - 1, false) : allocation(initial));
     });
   });
-  it("blocks acceptance without a seat or invitation", () => {
+  it("requires an invitation but no free seat to join", () => {
+    expect(transition(initial, "accept")).toBe(initial);
     const pending = transition(initial, "invite");
-    expect(allocation(pending)).toEqual({ active: 2, paid: 2, free: 0, invited: 1 });
-    expect(transition(pending, "accept")).toEqual(pending);
-    const ready = transition(initial, "expand");
-    expect(transition(ready, "accept")).toEqual(ready);
-    expect(allocation(transition(ready, "invite")).free).toBe(1);
+    expect(allocation(pending).assigned).toBe(2);
+    const member = transition(pending, "accept");
+    expect(member).toBe("member");
+    expect(transition(member, "accept")).toBe(member);
+    expect(transition(member, "invite")).toBe(member);
   });
-  it("assigns exactly once regardless of action order", () => {
-    const pending = transition(transition(initial, "invite"), "expand");
-    expect(pending).toEqual(transition(transition(initial, "expand"), "invite"));
-    const end = transition(pending, "accept");
-    expect(allocation(end)).toEqual({ active: 3, paid: 3, free: 0, invited: 0 });
-    expect(transition(transition(transition(end, "invite"), "expand"), "accept")).toEqual(end);
+  it("only buys and assigns a seat for a member, once", () => {
+    const pending = transition(initial, "invite");
+    expect(transition(initial, "buyAndAssign")).toBe(initial);
+    expect(transition(pending, "buyAndAssign")).toBe(pending);
+    const assigned = transition(transition(pending, "accept"), "buyAndAssign");
+    expect(assigned).toBe("assigned");
+    expect(transition(assigned, "buyAndAssign")).toBe(assigned);
   });
 });
 it("applies only permitted attributes and groups visible entries", () => {

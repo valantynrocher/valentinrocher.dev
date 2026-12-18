@@ -32,6 +32,7 @@
 }
 .caption {
   display: grid;
+  min-height: calc(56px + clamp(26px, 2.85vw, 44px) * 2.3);
   grid-template-columns: 45% 1fr;
   gap: 5%;
   align-items: center;
@@ -45,6 +46,7 @@
   letter-spacing: 0.08em;
 }
 .caption h4 {
+  text-wrap: balance;
   font-size: clamp(26px, 2.85vw, 44px);
   letter-spacing: -0.045em;
   line-height: 1.15;
@@ -88,6 +90,7 @@
   z-index: -1;
   border-top: 2px dashed #ffffff47;
 }
+.purchase,
 .travel,
 .signal {
   color: var(--color-ink);
@@ -101,6 +104,12 @@
   translate: -50% -50%;
   box-shadow: 0 6px 15px #10181b55;
 }
+.purchase {
+  left: 18%;
+  background: var(--coral);
+  font: 500 18px var(--font-mono);
+  --from: -160% -50%;
+}
 .signal {
   left: var(--stop);
   width: clamp(34px, 3vw, 46px);
@@ -111,10 +120,10 @@
   width: 55%;
   height: auto;
 }
-[data-scene="blocked"] .signal {
+[data-scene="accept"] .signal {
   background: var(--coral);
 }
-[data-scene="blocked"][data-acting="false"] .glass {
+[data-scene="accept"][data-acting="false"] .glass {
   border-color: var(--coral);
 }
 .travel svg {
@@ -145,7 +154,7 @@
   color: var(--muted);
 }
 .actor b,
-.availability {
+.members {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -160,7 +169,7 @@
 .actor:last-child b {
   color: var(--yellow);
 }
-.availability {
+.members {
   margin-top: 18px;
 }
 .system {
@@ -209,12 +218,6 @@
 .pass:nth-child(3) {
   background: var(--yellow);
 }
-.pass[data-empty="true"] {
-  color: var(--yellow);
-  border: 2px dashed;
-  background: #323938;
-  box-shadow: none;
-}
 .pass::before {
   content: "";
   display: block;
@@ -250,8 +253,7 @@
   justify-items: center;
   gap: 2.2cqw;
 }
-.print svg,
-.print span {
+.print svg {
   display: grid;
   place-items: center;
   width: 8cqw;
@@ -287,11 +289,8 @@
   font: 500 1.24em var(--font-mono);
   letter-spacing: -0.055em;
 }
-[data-scene="blocked"] .availability {
+[data-scene="accept"] .members {
   color: var(--coral);
-}
-.rack:has([data-empty="true"]) + .availability {
-  color: var(--yellow);
 }
 .conclusion {
   align-content: center;
@@ -449,6 +448,8 @@
   }
   .caption {
     grid-template-columns: 100%;
+    min-height: 194px;
+    align-content: center;
     gap: 10px;
     padding-bottom: 12px;
   }
@@ -461,7 +462,7 @@
   }
   .story .caption p {
     font-size: 16px;
-    min-height: 5.6em;
+    min-height: 0;
     align-items: start;
     line-height: 1.4;
   }
@@ -506,7 +507,13 @@
     --stop: 50%;
     --lift: 26px;
   }
-  .travel {
+  .purchase {
+    left: 50%;
+    top: 160px;
+    --from: -150% -115%;
+  }
+  .travel,
+  .purchase {
     width: 34px;
     height: 34px;
   }
@@ -514,7 +521,7 @@
     width: 22px;
     height: 22px;
   }
-  .availability {
+  .members {
     margin-top: 10px;
   }
   .equation {
@@ -555,7 +562,6 @@
 }
 @media (max-width: 365px) {
   .story .caption p {
-    min-height: 5.6em;
     font-size: 15px;
   }
   .controls > button {
@@ -616,9 +622,29 @@
     transform: translateY(-28%) rotate(5deg);
   }
 }
+@keyframes purchase {
+  from {
+    translate: var(--from);
+    opacity: 0;
+  }
+  60%,
+  80% {
+    translate: -50% -50%;
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 0.8;
+  }
+}
 @keyframes shift {
   from {
     transform: translateX(55%);
+  }
+}
+@keyframes refresh {
+  to {
+    rotate: -360deg;
   }
 }
 @keyframes stamp {
@@ -637,7 +663,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .theatre[data-manual="false"] {
-    &:not([data-scene="team"]) .caption,
+    &:not([data-scene="invite"]) .caption,
     & .equation {
       animation: arrive 0.45s var(--ease) both var(--motion);
     }
@@ -653,6 +679,9 @@
     & .travel {
       animation: verify var(--action) ease-in-out both var(--motion);
     }
+    & .purchase {
+      animation: purchase var(--action) var(--ease) both var(--motion);
+    }
     &[data-scene="invite"] .travel {
       animation-name: send;
     }
@@ -662,8 +691,8 @@
     &[data-scene="expand"] [data-count="3"] .pass:nth-child(-n + 2) {
       animation: shift 0.5s var(--ease) both var(--motion);
     }
-    &[data-scene="join"] .pass:nth-child(3) .print {
-      animation: stamp 0.5s var(--ease) both var(--motion);
+    &[data-scene="refresh"][data-acting="true"] .signal svg {
+      animation: refresh var(--action) ease-in-out both var(--motion);
     }
   }
   .theatre:not([data-scene="summary"]) .steps [aria-current] i {

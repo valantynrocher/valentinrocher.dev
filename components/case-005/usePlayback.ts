@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { last, scenes } from "./story";
 
-const start = { index: 0, acting: false, manual: false, revision: 0 };
+const start = { index: 0, acting: true, manual: false, revision: 0 };
 export function usePlayback() {
   const stage = useRef<HTMLElement>(null);
   const [frame, setFrame] = useState(start);
@@ -80,7 +80,7 @@ export function usePlayback() {
   // Restart the progress animation even when replaying the current scene.
   function seek(target: number, manual = true) {
     setPaused(manual);
-    setFrame({ index: target, acting: false, manual, revision: frame.revision + 1 });
+    setFrame({ index: target, acting: !manual, manual, revision: frame.revision + 1 });
   }
   function replay() {
     seek(0, !!reduced);

@@ -18,7 +18,7 @@ test("automatic story pauses off screen, resumes, finishes once and replays", as
   const button = (name: string) => stage.getByRole("button", { name, exact: true });
   await expect(button(fr.pause)).toBeAttached();
   await page.clock.fastForward(60000);
-  await expect(stage).toHaveAttribute("data-scene", "team");
+  await expect(stage).toHaveAttribute("data-scene", "invite");
   await moveIntoView();
   await running(true);
   // Headless Chromium keeps background pages visible. Exercise the same
@@ -31,18 +31,20 @@ test("automatic story pauses off screen, resumes, finishes once and replays", as
   await setHidden(true);
   await running(false);
   await page.clock.fastForward(60000);
-  await expect(stage).toHaveAttribute("data-scene", "team");
+  await expect(stage).toHaveAttribute("data-scene", "invite");
   await setHidden(false);
   await running(true);
+  await page.clock.fastForward(scenes[0].actionMs);
+  await expect(stage).toContainText(fr.pending);
   await page.clock.fastForward(scenes[0].readMs / 2);
   await button(fr.pause).press("Enter");
   await running(false);
   await page.clock.fastForward(60000);
-  await expect(stage).toHaveAttribute("data-scene", "team");
+  await expect(stage).toHaveAttribute("data-scene", "invite");
   await button(fr.play).press("Space");
   await running(true);
   await page.clock.fastForward(scenes[0].readMs / 2);
-  await expect(stage).toHaveAttribute("data-scene", "invite");
+  await expect(stage).toHaveAttribute("data-scene", "accept");
   await expect(stage).toHaveAttribute("data-acting", "true");
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await running(false);
@@ -52,8 +54,20 @@ test("automatic story pauses off screen, resumes, finishes once and replays", as
   await running(true);
   for (const scene of scenes.slice(1)) {
     await expect(stage).toHaveAttribute("data-scene", scene.id);
+    if (scene.id === "expand") {
+      await expect(stage).toContainText(fr.adding);
+      await expect(stage).toContainText("2 / 2");
+      await expect(stage).toContainText(fr.unseated);
+    }
+    if (scene.id === "refresh") {
+      await expect(stage).toContainText(fr.refreshing);
+      await expect(stage).toContainText("3 / 3");
+      await expect(stage).not.toContainText(fr.granted);
+    }
     if (scene.actionMs) await page.clock.fastForward(scene.actionMs);
     await expect(stage).toHaveAttribute("data-acting", "false");
+    if (scene.id === "expand") await expect(stage).toContainText(fr.seated);
+    if (scene.id === "refresh") await expect(stage).toContainText(fr.granted);
     if (scene.readMs) await page.clock.fastForward(scene.readMs);
   }
   await running(false);
@@ -63,7 +77,7 @@ test("automatic story pauses off screen, resumes, finishes once and replays", as
   await expect(stage.getByRole("status")).toBeEmpty();
   await button(fr.replay).press("Enter");
   await running(true);
-  await expect(stage).toHaveAttribute("data-scene", "team");
+  await expect(stage).toHaveAttribute("data-scene", "invite");
 });
 
 test("reduced motion, narrow screen and keyboard scene selection", async ({ page }) => {
@@ -73,7 +87,7 @@ test("reduced motion, narrow screen and keyboard scene selection", async ({ page
   const stage = page.locator("[data-scene]");
   await expect(stage.getByRole("button", { name: fr.reset })).toBeVisible();
   await expect(stage).toHaveAttribute("data-running", "false");
-  await expect(stage).toHaveAttribute("data-scene", "team");
+  await expect(stage).toHaveAttribute("data-scene", "invite");
   await expect(stage.getByRole("button", { name: fr.pause })).toHaveCount(0);
   for (const { id } of scenes) {
     const select = stage.getByRole("button", { name: fr[id] });
@@ -86,7 +100,7 @@ test("reduced motion, narrow screen and keyboard scene selection", async ({ page
   const audit = await new AxeBuilder({ page }).include("#demo").analyze();
   expect(audit.violations).toEqual([]);
   await stage.getByRole("button", { name: fr.reset }).press("Space");
-  await expect(stage).toHaveAttribute("data-scene", "team");
+  await expect(stage).toHaveAttribute("data-scene", "invite");
 });
 
 test("the full story is available without JavaScript", async ({ browser, baseURL }) => {
@@ -94,7 +108,7 @@ test("the full story is available without JavaScript", async ({ browser, baseURL
   try {
     await page.goto(`${path}#demo`);
     const demo = page.locator("#demo");
-    await expect(demo.locator("h4")).toHaveText(fr.team);
+    await expect(demo.locator("h4")).toHaveText(fr.invite);
     await expect(demo.getByRole("button")).toHaveCount(0);
     await demo.locator("summary").press("Enter");
     await expect(demo.locator("ol li")).toHaveCount(scenes.length);

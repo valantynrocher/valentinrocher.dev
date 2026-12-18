@@ -18,7 +18,7 @@ const paths = {
   mail: "M2 5h20v14H2zM2 5l10 8L22 5",
   check: "M4 12l5 5L20 6",
   lock: "M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3",
-  search: "M16 16l5 5M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0",
+  profile: "M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 20a8 6 0 0 1 16 0",
 };
 
 function Icon({ name }: { name: keyof typeof paths }) {
@@ -40,26 +40,28 @@ function Icon({ name }: { name: keyof typeof paths }) {
 }
 
 function Badges({ t, state }: { t: Labels; state: ReturnType<typeof snapshot> }) {
-  const { paid, active, free } = state;
+  const { paid, active, assigned } = state;
   return (
     <div className={styles.system}>
       <div className={styles.rack} data-count={paid}>
-        {["Léa", "Noé", "Sam"].slice(0, paid).map((name, i) => (
-          <div key={name} className={styles.pass} data-empty={i >= active}>
-            <div className={styles.print} key={i >= active ? "empty" : name}>
-              {i >= active ? <span aria-hidden="true">+</span> : <Icon name="check" />}
-              {i >= active ? t.available : name}
+        {["Léa", "Noé", "Sam"].slice(0, assigned).map((name) => (
+          <div key={name} className={styles.pass}>
+            <div className={styles.print}>
+              <Icon name="check" />
+              {name}
             </div>
           </div>
         ))}
         <div className={styles.glass}>
           <strong>
-            {active} / {paid}
+            {assigned} / {paid}
           </strong>{" "}
           {t.assigned}
         </div>
       </div>
-      <div className={styles.availability}>{free ? t.space : t.full}</div>
+      <div className={styles.members}>
+        {active} {t.active.toLowerCase()}
+      </div>
     </div>
   );
 }
@@ -67,39 +69,31 @@ function Badges({ t, state }: { t: Labels; state: ReturnType<typeof snapshot> })
 function Exchange({ t, index, acting }: { t: Labels; index: number; acting: boolean }) {
   const id = scenes[index].id;
   const state = snapshot(index, acting);
+  const refreshed = id === "refresh" && !acting;
+  const hasSeat = state.assigned === 3;
   const joined = state.active === 3;
-  const checking = acting && (id === "blocked" || id === "join");
-  const admin = {
-    team: t.workspace,
-    invite: acting ? t.sending : t.sent,
-    blocked: t.sent,
-    expand: acting ? t.adding : t.added,
-    join: joined ? t.complete : t.added,
-    summary: t.complete,
+  const role = refreshed ? t.guest : hasSeat ? t.seated : joined ? t.unseated : t.role;
+  const signal = refreshed ? "check" : hasSeat ? "replay" : joined ? "lock" : "mail";
+  const sam = {
+    invite: acting ? t.preparing : t.pending,
+    accept: acting ? t.creating : t.limited,
+    expand: acting ? t.limited : t.ready,
+    refresh: acting ? t.refreshing : t.granted,
+    summary: t.granted,
   }[id];
-  const sam = joined
-    ? t.granted
-    : checking
-      ? t.checking
-      : state.invited
-        ? id === "blocked"
-          ? t.waiting
-          : t.pending
-        : t.noAccess;
-  const signal = joined ? "check" : id === "blocked" ? "lock" : "mail";
+  const admin = hasSeat ? t.added : joined ? (acting ? t.adding : t.member) : "sam@example.com";
   return (
     <div className={styles.exchange}>
       <div className={styles.route} aria-hidden="true">
-        {acting && id !== "expand" ? (
+        {acting && id === "expand" && <div className={styles.purchase}>+1</div>}
+        {acting && (id === "invite" || id === "accept") ? (
           <div className={styles.travel}>
-            <Icon name={id === "invite" ? "mail" : "search"} />
+            <Icon name={id === "invite" ? "mail" : "profile"} />
           </div>
         ) : (
-          id !== "team" && (
-            <div className={styles.signal} key={signal}>
-              <Icon name={signal} />
-            </div>
-          )
+          <div className={styles.signal} key={signal}>
+            <Icon name={signal} />
+          </div>
         )}
       </div>
       <div className={styles.actor}>
@@ -112,7 +106,7 @@ function Exchange({ t, index, acting }: { t: Labels; index: number; acting: bool
       <div className={styles.actor}>
         <Portrait />
         <strong>Sam</strong>
-        <span>{t.guest}</span>
+        <span>{role}</span>
         <b>{sam}</b>
       </div>
     </div>
@@ -267,7 +261,11 @@ export function Seats({ labels: t }: { labels: Labels }) {
           </div>
           <p>{t[`${id}Text`]}</p>
         </div>
-        {id === "summary" ? <Summary t={t} /> : <Exchange t={t} index={index} acting={acting} />}
+        {id === "summary" ? (
+          <Summary t={t} />
+        ) : (
+          <Exchange t={t} index={index} acting={acting && reduced === false} />
+        )}
         {reduced !== undefined ? (
           <Controls player={player} t={t} />
         ) : (
