@@ -20,12 +20,15 @@ export function Catalog({ labels: t }: { labels: Labels }) {
             <option value="tools">{t.tools}</option>
           </select>
         </label>
-        <Editor key={def + version} def={def} t={t} reset={() => reset(version + 1)} />
+        <Editor key={def + version} def={def} t={t} />
+        <button className="contact reset" type="button" onClick={() => reset(version + 1)}>
+          {t.reset}
+        </button>
       </div>
     </div>
   );
 }
-function Editor({ def, t, reset }: { def: Definition; t: Labels; reset: () => void }) {
+function Editor({ def, t }: { def: Definition; t: Labels }) {
   const [enabled, toggle] = useState<Feature[]>(["group"]);
   const [entries, update] = useState<Entry[]>([
     { name: t[`${def}A` as "roomsA" | "toolsA"], group: "b", color: "pink", capacity: 6 },
@@ -104,9 +107,7 @@ function Editor({ def, t, reset }: { def: Definition; t: Labels; reset: () => vo
           )}
         </fieldset>
       ))}
-      <button className="contact reset" type="button" onClick={reset}>
-        {t.reset}
-      </button>
+
       <div className="preview" aria-live="polite" aria-atomic="true">
         <small>
           {t.preview} / {t[def]}

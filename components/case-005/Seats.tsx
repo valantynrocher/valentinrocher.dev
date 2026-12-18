@@ -1,6 +1,6 @@
 "use client";
 import { motion, useReducedMotion } from "motion/react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { allocation, initial, transition } from "./access";
 import type fr from "./fr.json";
 
@@ -32,6 +32,7 @@ function Person({ x, y }: { x: number; y: number }) {
 }
 export function Seats({ labels }: { labels: Labels }) {
   const [state, setState] = useState(initial);
+  const primary = useRef<HTMLButtonElement>(null);
   const reduced = useReducedMotion();
   const { active, invited, free, paid } = allocation(state);
   const step =
@@ -163,19 +164,29 @@ export function Seats({ labels }: { labels: Labels }) {
           <p className="notice">{labels[step]}</p>
         </div>
         <div className="flex flex-wrap gap-3">
-          {active < 3 && (
-            <button type="button" onClick={() => setState(transition(state, action))}>
-              {labels[action]}
-            </button>
-          )}
+          <button
+            type="button"
+            ref={primary}
+            onClick={() => setState(active === 3 ? initial : transition(state, action))}
+          >
+            {active === 3 ? labels.reset : labels[action]}
+          </button>
           {!invited && !free && active === 2 && (
-            <button type="button" onClick={() => setState(transition(state, "expand"))}>
+            <button
+              type="button"
+              onClick={() => {
+                setState(transition(state, "expand"));
+                primary.current?.focus();
+              }}
+            >
               {labels.expand}
             </button>
           )}
-          <button type="button" onClick={() => setState(initial)}>
-            {labels.reset}
-          </button>
+          {active < 3 && (
+            <button type="button" onClick={() => setState(initial)}>
+              {labels.reset}
+            </button>
+          )}
         </div>
       </figcaption>
     </figure>

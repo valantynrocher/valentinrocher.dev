@@ -1,22 +1,14 @@
-import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Header } from "../../components/Header";
+import { Frame, metadata, Selection } from "../../components/Portfolio";
 import { ProductLayers } from "../../components/ProductLayers";
 import En from "../../content/en.mdx";
 import Fr from "../../content/fr.mdx";
-import { type Locale, site } from "../../i18n/locales";
+import { url } from "../../content/site";
+import type { Locale } from "../../i18n/locales";
 
 type Props = { params: Promise<{ locale: Locale }> };
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { locale } = await params;
-  const t = await getTranslations({ locale });
-  return {
-    metadataBase: new URL(site),
-    title: "Valentin Rocher — Product Builder",
-    description: t("description"),
-    alternates: { canonical: `/${locale}`, languages: { fr: "/fr", en: "/en" } },
-    robots: { index: false },
-  };
+export async function generateMetadata({ params }: Props) {
+  return metadata((await params).locale, "home");
 }
 export default async function Home({ params }: Props) {
   const { locale } = await params;
@@ -24,104 +16,80 @@ export default async function Home({ params }: Props) {
   const t = await getTranslations();
   const Approach = locale === "fr" ? Fr : En;
   return (
-    <>
-      <a className="skip" href="#main">
-        {t("skip")}
-      </a>
-      <Header
-        locale={locale}
-        labels={{ approach: t("approach"), work: t("work"), nav: t("nav"), contact: t("contact") }}
-      />
-      <main id="main">
-        <section className="hero wrap">
-          <div>
-            <h1>
-              Product
-              <br />
-              Builder
-              <span className="star" aria-hidden="true">
-                {Array.from({ length: 6 }, (_, i) => (
-                  <i key={i.toString()} style={{ transform: `rotate(${i * 30}deg)` }} />
-                ))}
-              </span>
-            </h1>
-            <p>{t("promise")}</p>
-            <div className="actions flex items-center">
-              <a className="primary" href="#work">
-                {t("view")} <span aria-hidden="true">↓</span>
-              </a>
-              <a href="#approach">
-                {t("method")} <span aria-hidden="true">↘</span>
-              </a>
-            </div>
+    <Frame locale={locale} page="home">
+      <section className="hero wrap">
+        <div>
+          <h1>
+            Product
+            <br />
+            Builder
+            <span className="star" aria-hidden="true">
+              {Array.from({ length: 6 }, (_, i) => (
+                <i key={i.toString()} style={{ transform: `rotate(${i * 30}deg)` }} />
+              ))}
+            </span>
+          </h1>
+          <p>{t("promise")}</p>
+          <div className="actions flex items-center">
+            <a className="primary" href="#work">
+              {t("view")} <span aria-hidden="true">↓</span>
+            </a>
+            <a href="#approach">
+              {t("method")} <span aria-hidden="true">↘</span>
+            </a>
           </div>
-          <ProductLayers
-            labels={{
-              need: t("need"),
-              rules: t("rules"),
-              code: t("code"),
-              product: t("product"),
-              layers: t("layers"),
-              assembled: t("assembled"),
-              assemble: t("assemble"),
-              separate: t("separate"),
-              pauseMotion: t("pauseMotion"),
-              resumeMotion: t("resumeMotion"),
-              illustration: t("illustration"),
-            }}
-          />
-        </section>
-        <section className="dark" id="approach">
-          <div className="wrap section">
-            <div>
-              <small>01 / {t("approach")}</small>
-              <h2>
-                {t("approachTitle")}
-                <em>.</em>
-              </h2>
-            </div>
-            <div className="pillars">
-              <Approach />
-            </div>
-          </div>
-        </section>
-        <section id="work" className="wrap section">
-          <div>
-            <small>02 / {t("work")}</small>
-            <h2>
-              {t("workTitle")}
-              <em>.</em>
-            </h2>
-          </div>
-          <div>
-            <small>{t("draft")}</small>
-            {(["first", "second", "third"] as const).map((k) => (
-              <h3 key={k}>{t(k)}</h3>
-            ))}
-          </div>
-        </section>
-      </main>
-      <footer id="contact">
+        </div>
+        <ProductLayers
+          labels={{
+            need: t("need"),
+            rules: t("rules"),
+            code: t("code"),
+            product: t("product"),
+            layers: t("layers"),
+            assembled: t("assembled"),
+            assemble: t("assemble"),
+            separate: t("separate"),
+            pauseMotion: t("pauseMotion"),
+            resumeMotion: t("resumeMotion"),
+            illustration: t("illustration"),
+          }}
+        />
+      </section>
+      <section className="dark" id="approach">
         <div className="wrap section">
           <div>
-            <small>03 / Contact</small>
-            <h2>{t("talk")}</h2>
+            <small>01 / {t("approach")}</small>
+            <h2>
+              {t("approachTitle")}
+              <em>.</em>
+            </h2>
+            <a className="line" href={url(locale, "approach")}>
+              {t("method")} ↗
+            </a>
           </div>
-          <div>
-            {(["hire", "project"] as const).map((k) => (
-              <details key={k} name="intent">
-                <summary>{t(k)}</summary>
-                <p>{t(`${k}Hint`)}</p>
-                <small>{t("unavailable")}</small>
-              </details>
-            ))}
+          <div className="pillars">
+            <Approach />
           </div>
         </div>
-        <div className="wrap foot flex justify-between">
-          <strong>Valentin Rocher</strong>
-          <a href="#top">{t("back")} ↑</a>
-        </div>
-      </footer>
-    </>
+      </section>
+      <section className="wrap space" id="work">
+        <small>02 / {t("work")}</small>
+        <h2>
+          {t("workTitle")}
+          <em>.</em>
+        </h2>
+        <Selection locale={locale} selected />
+        <a className="primary" href={url(locale, "work")}>
+          {t("all")} →
+        </a>
+      </section>
+      <section className="wrap bio">
+        <small>03 / {t("about")}</small>
+        <h3>{t("profileIntro")}</h3>
+        <a className="line" href={url(locale, "about")}>
+          {t("profile")} ↗
+        </a>
+      </section>
+    </Frame>
   );
 }
