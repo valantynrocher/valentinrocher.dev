@@ -29,4 +29,6 @@ This file is **normative** for all contributions and agents.
 
 ## Status
 
-The current site case-study concepts are **not yet cleared for public publication**. This document contains no confidential case-study source notes.
+On 2026-12-18 Valentin approved publication of the French and English **CASE-005** account only. He confirmed that the Neylia V2 self-service SaaS journey is in production with real subscriptions and payments. He owned functional design and development of this scope. Commercial decisions, including pricing, were collective. This establishes self-service capability only. No revenue, conversion, customer count or productivity claims are cleared.
+
+CASE-006, CASE-004/007, CASE-001 and CASE-002 remain provisional and **not cleared for publication**. The exception excludes proprietary materials and grants no permission to index or deploy the portfolio.
