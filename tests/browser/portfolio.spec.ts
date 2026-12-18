@@ -97,11 +97,15 @@ for (const locale of ["fr", "en"] as const) {
     await expect(lab).toContainText("sam@example.com");
     await expect(lab).toContainText(labels.role);
     await expect(lab).toContainText(labels.pending);
+    await expect(lab.locator("[data-assigned]")).toHaveCount(2);
     await expect(lab).toContainText("2 / 2");
     await button.press("Space");
     await expect(lab).toContainText(labels.limited);
-    await expect(lab).toContainText(labels.unseated);
-    await expect(lab.getByText("Sam", { exact: true })).toHaveCount(1);
+    await expect(lab).toContainText(labels.registered);
+    const sam = lab.locator("[data-assigned]").filter({ hasText: "Sam" });
+    await expect(sam).toHaveAttribute("data-assigned", "false");
+    await expect(sam.getByText(labels.unseated)).toBeVisible();
+    await expect(lab.locator('[data-assigned="true"]')).toHaveCount(2);
     await expect(lab).toContainText(`3 ${labels.active.toLowerCase()}`);
     await expect(lab.getByRole("status")).toContainText(labels.acceptText);
     await expect(lab).toContainText("2 / 2");
@@ -110,7 +114,8 @@ for (const locale of ["fr", "en"] as const) {
     await expect(lab).toContainText("3 / 3");
     await expect(lab).toContainText(labels.ready);
     await expect(lab).toContainText(labels.seated);
-    await expect(lab.getByText("Sam", { exact: true })).toHaveCount(2);
+    await expect(sam).toHaveAttribute("data-assigned", "true");
+    await expect(sam).not.toContainText(labels.unseated);
     await expect(lab).not.toContainText(labels.granted);
     await button.press("Enter");
     await expect(button).toBeFocused();

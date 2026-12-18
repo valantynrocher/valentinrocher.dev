@@ -43,12 +43,13 @@ function Badges({ t, state }: { t: Labels; state: ReturnType<typeof snapshot> })
   const { paid, active, assigned } = state;
   return (
     <div className={styles.system}>
-      <div className={styles.rack} data-count={paid}>
-        {["Léa", "Noé", "Sam"].slice(0, assigned).map((name) => (
-          <div key={name} className={styles.pass}>
+      <div className={styles.rack} data-members={active}>
+        {["Léa", "Noé", "Sam"].slice(0, active).map((name, index) => (
+          <div key={name} className={styles.pass} data-assigned={index < assigned}>
             <div className={styles.print}>
-              <Icon name="check" />
-              {name}
+              <Icon name={index < assigned ? "check" : "profile"} />
+              <span>{name}</span>
+              {index >= assigned && <span className={styles.withoutSeat}>{t.unseated}</span>}
             </div>
           </div>
         ))}
@@ -72,7 +73,7 @@ function Exchange({ t, index, acting }: { t: Labels; index: number; acting: bool
   const refreshed = id === "refresh" && !acting;
   const hasSeat = state.assigned === 3;
   const joined = state.active === 3;
-  const role = refreshed ? t.guest : hasSeat ? t.seated : joined ? t.unseated : t.role;
+  const role = refreshed ? t.guest : hasSeat ? t.seated : joined ? t.registered : t.role;
   const signal = refreshed ? "check" : hasSeat ? "replay" : joined ? "lock" : "mail";
   const sam = {
     invite: acting ? t.preparing : t.pending,

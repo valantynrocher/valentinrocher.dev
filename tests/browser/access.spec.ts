@@ -54,6 +54,7 @@ test("automatic story pauses off screen, resumes, finishes once and replays", as
   await running(true);
   for (const scene of scenes.slice(1)) {
     await expect(stage).toHaveAttribute("data-scene", scene.id);
+    if (scene.id === "accept") await expect(stage.locator("[data-assigned]")).toHaveCount(2);
     if (scene.id === "expand") {
       await expect(stage).toContainText(fr.adding);
       await expect(stage).toContainText("2 / 2");
@@ -66,7 +67,12 @@ test("automatic story pauses off screen, resumes, finishes once and replays", as
     }
     if (scene.actionMs) await page.clock.fastForward(scene.actionMs);
     await expect(stage).toHaveAttribute("data-acting", "false");
-    if (scene.id === "expand") await expect(stage).toContainText(fr.seated);
+    if (scene.id === "accept")
+      await expect(stage.locator('[data-assigned="false"]')).toContainText(fr.unseated);
+    if (scene.id === "expand") {
+      await expect(stage).toContainText(fr.seated);
+      await expect(stage.locator('[data-assigned="true"]')).toHaveCount(3);
+    }
     if (scene.id === "refresh") await expect(stage).toContainText(fr.granted);
     if (scene.readMs) await page.clock.fastForward(scene.readMs);
   }

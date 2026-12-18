@@ -218,6 +218,28 @@
 .pass:nth-child(3) {
   background: var(--yellow);
 }
+.pass[data-assigned="false"] {
+  color: var(--paper);
+  border: 2px dashed var(--coral);
+  background: #273135;
+  box-shadow: none;
+}
+.pass[data-assigned="false"]::before,
+.pass[data-assigned="false"]::after {
+  content: none;
+}
+.pass[data-assigned="false"] .print {
+  position: absolute;
+  inset: 0 0 21%;
+  align-content: center;
+  gap: 1.2cqw;
+}
+.withoutSeat {
+  color: var(--coral);
+  font-size: clamp(12px, 3.6cqw, 18px);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
 .pass::before {
   content: "";
   display: block;
@@ -685,11 +707,14 @@
     &[data-scene="invite"] .travel {
       animation-name: send;
     }
-    &[data-scene="expand"] .pass:nth-child(3) {
+    &[data-scene="accept"] .pass[data-assigned="false"] {
       animation: insert 0.65s var(--ease) both var(--motion);
     }
-    &[data-scene="expand"] [data-count="3"] .pass:nth-child(-n + 2) {
+    &[data-scene="accept"] [data-members="3"] .pass:nth-child(-n + 2) {
       animation: shift 0.5s var(--ease) both var(--motion);
+    }
+    &[data-scene="expand"][data-acting="false"] .pass:nth-child(3) .print {
+      animation: stamp 0.32s var(--ease) both var(--motion);
     }
     &[data-scene="refresh"][data-acting="true"] .signal svg {
       animation: refresh var(--action) ease-in-out both var(--motion);
