@@ -5,52 +5,76 @@ import { url } from "../../content/site";
 
 const path = url("fr", "data");
 
-test("discovery tours the definitions and stops on manual input", async ({ page }) => {
+test("the guided story starts when visible, completes once, then offers variants", async ({
+  page,
+}, info) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.clock.install();
   await page.goto(`${path}#demo`);
-  const scene = page.locator(".reference-engine");
-  await expect(scene.getByText(fr.discovery)).toBeVisible();
-  await page.clock.fastForward(1650);
-  await expect(scene).toHaveAttribute("data-definition", "equipment");
-  await scene.getByRole("button", { name: /Services/ }).press("Enter");
-  await page.clock.fastForward(8000);
-  await expect(scene).toHaveAttribute("data-definition", "services");
-  await expect(scene.getByText(fr.discovery)).toHaveCount(0);
+  const scene = page.locator(".case006");
+  await expect(scene.locator(".case006-copy h3")).toHaveText(fr.sceneTitle1);
+  await page.screenshot({ path: info.outputPath("scene-1-before.png") });
+  await expect(scene.getByRole("button", { name: fr.pause })).toBeVisible();
+  for (const title of [fr.sceneTitle2, fr.sceneTitle3, fr.sceneTitle4, fr.sceneTitle5]) {
+    await page.clock.fastForward(5200);
+    await expect(scene.locator(".case006-copy h3")).toHaveText(title);
+    await page.screenshot({
+      path: info.outputPath(
+        `scene-${title === fr.sceneTitle5 ? "5-result" : title === fr.sceneTitle4 ? "4-variants" : title === fr.sceneTitle3 ? "3-decision" : "2-overlap"}.png`,
+      ),
+    });
+  }
+  await page.clock.fastForward(5200);
+  await expect(scene.getByRole("heading", { name: fr.exploreTitle })).toBeVisible();
+  await page.screenshot({ path: info.outputPath("scene-explore.png") });
+  await expect(scene.getByRole("button", { name: fr.replay })).toBeVisible();
+  await expect(scene.locator(".case006-counts")).toContainText("11");
 });
 
-test("definition changes reshape capabilities and fictional data", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
+test("pause, scene navigation and replay keep a stable ending", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.clock.install();
   await page.goto(`${path}#demo`);
-  const scene = page.locator(".reference-engine");
-  await expect(scene).toHaveAttribute("data-definition", "spaces");
-  await expect(scene.getByRole("checkbox")).toHaveCount(3);
-
-  await scene.getByRole("button", { name: /Services/ }).press("Enter");
-  await expect(scene).toHaveAttribute("data-definition", "services");
-  await expect(scene.getByRole("checkbox")).toHaveCount(1);
-  await expect(scene.getByText(fr.capacity, { exact: true })).toHaveCount(0);
-  await expect(scene.getByText(fr.properties, { exact: true })).toHaveCount(0);
-
-  await scene.getByRole("button", { name: /Équipements/ }).press("Enter");
-  await expect(scene).toHaveAttribute("data-definition", "equipment");
-  const properties = scene.getByRole("textbox", { name: `${fr.properties} 1` });
-  await properties.fill("");
-  await expect(scene.locator(".entry-meta").first()).not.toContainText(fr.properties);
-  const name = scene.getByRole("textbox", { name: `${fr.nameField} 1` });
-  await name.fill("Matériel modifié");
-  await expect(name).toHaveValue("Matériel modifié");
+  const scene = page.locator(".case006");
+  await scene.getByRole("button", { name: fr.pause }).click();
+  await page.clock.fastForward(16000);
+  await expect(scene.locator(".case006-copy h3")).toHaveText(fr.sceneTitle1);
+  await scene.getByRole("button", { name: fr.nextScene }).click();
+  await expect(scene.locator(".case006-copy h3")).toHaveText(fr.sceneTitle2);
+  for (let index = 0; index < 3; index += 1) {
+    await scene.getByRole("button", { name: fr.nextScene }).click();
+  }
+  await expect(scene.getByRole("button", { name: fr.replay })).toBeVisible();
+  await scene.getByRole("button", { name: fr.replay }).click();
+  await expect(scene.locator(".case006-copy h3")).toHaveText(fr.sceneTitle1);
 });
 
-test("narrow viewport, keyboard and reduced motion remain usable", async ({ page }) => {
+test("variant exploration uses only allowed capabilities and works with reduced motion", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 320, height: 740 });
-  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(`${path}#demo`);
-  const scene = page.locator(".reference-engine");
-  await expect(scene.getByText(fr.discovery)).toHaveCount(0);
-  await scene.getByRole("button", { name: /Services/ }).press("Enter");
-  await expect(scene).toHaveAttribute("data-definition", "services");
+  const scene = page.locator(".case006");
+  const verticalOrder = await scene.evaluate((root) => {
+    const headerElement = root.querySelector(".case006-heading h2");
+    const labelElement = root.querySelector(".case006-copy > small");
+    if (!headerElement || !labelElement) throw new Error("Story heading elements are missing");
+    const header = headerElement.getBoundingClientRect();
+    const sceneLabel = labelElement.getBoundingClientRect();
+    return { headerBottom: header.bottom, sceneLabelTop: sceneLabel.top };
+  });
+  expect(verticalOrder.sceneLabelTop).toBeGreaterThanOrEqual(verticalOrder.headerBottom);
+  await scene.getByRole("button", { name: fr.nextScene }).click();
+  await expect(scene.locator(".case006-copy h3")).toHaveText(fr.sceneTitle2);
+  for (let index = 0; index < 3; index += 1) {
+    await scene.getByRole("button", { name: fr.nextScene }).click();
+  }
+  await expect(scene.getByRole("heading", { name: fr.exploreTitle })).toBeVisible();
+  await scene.getByRole("button", { name: fr.needservices }).click();
+  await expect(scene.locator(".variant-detail ul li")).toHaveText([fr.category]);
+  await expect(scene.locator(".variant-detail")).toContainText(fr.descriptionservices);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-  const audit = await new AxeBuilder({ page }).include(".reference-engine").analyze();
+  const audit = await new AxeBuilder({ page }).include(".case006").analyze();
   expect(audit.violations).toEqual([]);
 });

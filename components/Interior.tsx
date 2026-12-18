@@ -230,91 +230,76 @@ function ReferenceStudy({ locale }: Props) {
   const labels = locale === "fr" ? catalogFr : catalogEn;
   return (
     <>
-      <h1>{t.dataTitle}</h1>
-      <section className="spread intro reference-intro">
-        <div>
-          <small>{t.dataNeedHeading}</small>
-          <p>{t.dataContext}</p>
-          <h2>{t.dataDesignHeading}</h2>
-          <p>{t.dataProblem}</p>
-          <a href="#demo" className="primary">
-            {t.tryIt} →
-          </a>
-        </div>
-        <figure className="reference-map" aria-label={t.dataFigure}>
-          <div className="map-source">
-            <small>{locale === "fr" ? "Départ" : "Starting point"}</small>
-            <strong>04</strong>
-            <span>{locale === "fr" ? "référentiels initiaux" : "initial references"}</span>
-          </div>
-          <div className="map-core">
-            <i aria-hidden="true" />
-            <strong>{locale === "fr" ? "Socle partagé" : "Shared foundation"}</strong>
-            <small>
-              {locale === "fr"
-                ? "Définition · capacités · données"
-                : "Definition · capabilities · data"}
-            </small>
-          </div>
-          <div className="map-result">
-            <small>
-              {locale === "fr" ? "Neylia V2" : "Neylia V2"}
-              <em>11</em>
-            </small>
-            <span>{locale === "fr" ? "référentiels" : "references"}</span>
-          </div>
-          <figcaption>{t.dataFigure}</figcaption>
-        </figure>
+      <h1>{t.case006Title}</h1>
+      <section className="reference-opening">
+        <small>
+          {t.dataNeedHeading} · {t.fiction}
+        </small>
+        <p>{t.case006Hook}</p>
+        <a href="#demo" className="primary">
+          {t.tryIt} →
+        </a>
       </section>
-      <section className="spread chapter reference-chapter">
+      <section className="reference-problem">
+        <div>
+          <small>{t.dataDesignHeading}</small>
+          <h2>
+            {locale === "fr"
+              ? "Des listes différentes, des gestes qui se répètent."
+              : "Different lists, repeated actions."}
+          </h2>
+        </div>
+        <p>{t.case006Problem}</p>
+      </section>
+      <section className="reference-decision">
         <div>
           <small>{t.role}</small>
           <h2>{t.dataInitiativeHeading}</h2>
         </div>
-        <div>
-          <p>{t.dataChoice}</p>
-        </div>
-      </section>
-      <section className="reference-model">
-        <small>{t.dataModelHeading}</small>
-        <p>{t.dataModelCopy}</p>
-        <div className="model-separation">
-          <div>
-            <span>01</span>
-            <strong>{t.definition}</strong>
-            <small>{locale === "fr" ? "Type de référentiel" : "Reference type"}</small>
-          </div>
-          <div>
-            <span>02</span>
-            <strong>{locale === "fr" ? "Capacités" : "Capabilities"}</strong>
-            <small>{locale === "fr" ? "Possibilités autorisées" : "Allowed functions"}</small>
-          </div>
-          <div>
-            <span>03</span>
-            <strong>{locale === "fr" ? "Données" : "Data"}</strong>
-            <small>
-              {locale === "fr" ? "Entrées communes ou client" : "Shared or client entries"}
-            </small>
-          </div>
-        </div>
+        <blockquote>{t.case006Quote}</blockquote>
       </section>
       <section id="demo" className="reference-demo">
         <Catalog labels={labels} />
       </section>
-      <section className="spread chapter reference-chapter">
-        <div>
-          <small>{t.outcome}</small>
-          <h2>{t.dataResultHeading}</h2>
-        </div>
-        <div>
-          <p>{t.dataResultCopy}</p>
-          <p>{t.dataOutcome}</p>
+      <section className="reference-deep-dive">
+        <small>{t.dataModelHeading}</small>
+        <h2>{t.dataResultHeading}</h2>
+        <p>{t.dataResultCopy}</p>
+        <div className="reference-model-parts">
+          <div>
+            <span>01</span>
+            <strong>{t.definition}</strong>
+            <p>
+              {locale === "fr"
+                ? "Le type de liste et ses sources possibles."
+                : "The kind of list and its permitted sources."}
+            </p>
+          </div>
+          <div>
+            <span>02</span>
+            <strong>{locale === "fr" ? "Capacités" : "Capabilities"}</strong>
+            <p>
+              {locale === "fr"
+                ? "Les fonctions activées pour cette définition."
+                : "The functions enabled for this definition."}
+            </p>
+          </div>
+          <div>
+            <span>03</span>
+            <strong>{locale === "fr" ? "Données" : "Data"}</strong>
+            <p>
+              {locale === "fr"
+                ? "Les entrées communes ou propres à un espace client."
+                : "Entries shared across workspaces or owned by one."}
+            </p>
+          </div>
         </div>
       </section>
-      <section className="choice reference-lesson">
-        <small>{t.dataEvolutionHeading}</small>
+      <section className="reference-result">
+        <small>{t.outcome}</small>
+        <p>{t.case006Scope}</p>
         <h2>{t.dataEvolutionHeading}</h2>
-        <p>{t.dataEvolutionCopy}</p>
+        <p>{t.case006Limit}</p>
         <p>{t.dataLesson}</p>
       </section>
       <section className="reference-attribution">
@@ -329,12 +314,12 @@ function ReferenceStudy({ locale }: Props) {
             <dd>{t.dataContribution}</dd>
           </div>
         </dl>
+        <p>{t.dataFigure}</p>
         <small>{t.permission}</small>
       </section>
     </>
   );
 }
-
 function DraftStudy({ locale, id }: Props & { id: Exclude<Story, "access"> }) {
   const t = copy[locale];
   return (

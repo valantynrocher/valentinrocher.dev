@@ -61,7 +61,7 @@ for (const locale of ["fr", "en"] as const) {
         await expect(page.locator("article .draft")).toHaveText(t.draft);
         if (key === "data") {
           await expect(page.locator(".reference-attribution")).toContainText(t.permission);
-          await expect(page.locator(".reference-map")).toBeVisible();
+          await expect(page.locator(".case006")).toBeVisible();
         }
       }
       await expect(page.locator("html")).toHaveAttribute("lang", locale);
@@ -171,7 +171,7 @@ test("discovery and keyboard menu", async ({ page, isMobile }) => {
   await expect(page.locator(".feature")).toHaveCount(5);
   await page.locator(".feature").nth(1).click();
   await expect(page).toHaveURL(url("fr", "data"));
-  await page.locator(".intro .primary").click();
+  await page.locator(".reference-opening .primary").click();
   await expect(page.locator("#demo")).toBeInViewport();
 });
 test("review metadata endpoints", async ({ request }) => {
