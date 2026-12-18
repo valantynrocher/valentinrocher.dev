@@ -4,7 +4,13 @@ import { allocation, initial, transition } from "../../components/case-005/acces
 import seatsEn from "../../components/case-005/en.json";
 import seatsFr from "../../components/case-005/fr.json";
 import { scenes, snapshot } from "../../components/case-005/story";
-import { type Entry, project } from "../../components/case-006/catalog";
+import {
+  allowedFeatures,
+  type Entry,
+  initialEntries,
+  normalizeFeatures,
+  project,
+} from "../../components/case-006/catalog";
 import catalogEn from "../../components/case-006/en.json";
 import catalogFr from "../../components/case-006/fr.json";
 import studyEn from "../../content/access.en.json";
@@ -69,23 +75,53 @@ describe("access", () => {
     expect(transition(assigned, "buyAndAssign")).toBe(assigned);
   });
 });
-it("applies only permitted attributes and groups visible entries", () => {
-  const e: Entry = { name: " B ", group: "b", capacity: 4, color: "pink" };
-  expect(project("rooms", [], [{ ...e, name: " " }])).toEqual([]);
-  expect(project("tools", ["capacity"], [e])[0]).toEqual({
+it("projects only permitted attributes for visible entries", () => {
+  const e: Entry = {
+    name: " B ",
+    category: "shared",
+    capacity: 4,
+    image: "pink",
+    properties: " precise ",
+  };
+  expect(project("spaces", [], [{ ...e, name: " " }])).toEqual([]);
+  expect(project("equipment", ["capacity"], [e])[0]).toEqual({
     index: 0,
     name: "B",
-    group: null,
-    color: null,
+    category: null,
+    image: null,
     capacity: null,
+    properties: null,
   });
-  expect(project("rooms", ["capacity", "color", "group"], [e, { ...e, group: "a" }])[0]).toEqual({
-    index: 1,
+  expect(project("spaces", ["capacity", "image", "category", "properties"], [e])[0]).toEqual({
+    index: 0,
     name: "B",
-    group: "a",
+    category: "shared",
     capacity: 4,
-    color: "pink",
+    image: "pink",
+    properties: null,
   });
+});
+
+describe("reference definitions", () => {
+  it("allow only the capabilities declared by each definition", () => {
+    expect(allowedFeatures("spaces")).toEqual(["category", "image", "capacity"]);
+    expect(allowedFeatures("equipment")).toEqual(["category", "image", "properties"]);
+    expect(allowedFeatures("services")).toEqual(["category"]);
+    expect(normalizeFeatures("services", ["capacity", "category", "image"])).toEqual(["category"]);
+  });
+  it("resets entries for each definition and supports an empty projection", () => {
+    expect(initialEntries("spaces")).toHaveLength(2);
+    expect(initialEntries("equipment")[0].properties).toBe("HDMI · 4K");
+    expect(
+      project("services", ["category"], [{ ...initialEntries("services")[0], name: "  " }]),
+    ).toEqual([]);
+  });
+});
+
+it("keeps CASE-006 a non-indexable draft", async () => {
+  const { publication, indexable } = await import("../../content/site");
+  expect(publication.data).toBe("draft");
+  expect(indexable).toBe(false);
 });
 it.each([
   ["CASE-006", catalogFr, catalogEn],

@@ -1,135 +1,277 @@
 "use client";
-import { useState } from "react";
-import { type Definition, definitions, type Entry, type Feature, project } from "./catalog";
+import { useEffect, useState } from "react";
+import {
+  allowedFeatures,
+  type Definition,
+  definitions,
+  type Entry,
+  type Feature,
+  initialEntries,
+  normalizeFeatures,
+  project,
+} from "./catalog";
 import type fr from "./fr.json";
 
 type Labels = typeof fr;
+const choices: Definition[] = ["spaces", "equipment", "services"];
+const featureNames: Record<Feature, keyof Labels> = {
+  category: "category",
+  image: "image",
+  capacity: "capacity",
+  properties: "properties",
+};
+const discovery: Definition[] = ["spaces", "equipment", "services", "spaces"];
+
 export function Catalog({ labels: t }: { labels: Labels }) {
-  const [def, select] = useState<Definition>("rooms");
-  const [version, reset] = useState(0);
+  const [definition, setDefinition] = useState<Definition>("spaces");
+  const [enabled, setEnabled] = useState<Feature[]>([...definitions.spaces]);
+  const [entries, setEntries] = useState<Entry[]>(() => initialEntries("spaces"));
+  const [discoveryActive, setDiscoveryActive] = useState(true);
+  const rows = project(definition, enabled, entries);
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (media.matches) {
+      setDiscoveryActive(false);
+      return;
+    }
+    let step = 0;
+    const timer = window.setInterval(() => {
+      step += 1;
+      if (step >= discovery.length) {
+        window.clearInterval(timer);
+        setDiscoveryActive(false);
+        return;
+      }
+      applyDefinition(discovery[step]);
+    }, 1650);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  function applyDefinition(next: Definition) {
+    setDefinition(next);
+    setEnabled([...allowedFeatures(next)]);
+    setEntries(initialEntries(next));
+  }
+  function chooseDefinition(next: Definition) {
+    setDiscoveryActive(false);
+    applyDefinition(next);
+  }
+  function toggleFeature(feature: Feature) {
+    setDiscoveryActive(false);
+    setEnabled((current) =>
+      normalizeFeatures(
+        definition,
+        current.includes(feature)
+          ? current.filter((item) => item !== feature)
+          : [...current, feature],
+      ),
+    );
+  }
+  function changeEntry(index: number, patch: Partial<Entry>) {
+    setDiscoveryActive(false);
+    setEntries((current) =>
+      current.map((entry, i) => (index === i ? { ...entry, ...patch } : entry)),
+    );
+  }
+  function reset() {
+    setDiscoveryActive(false);
+    applyDefinition("spaces");
+  }
+
   return (
-    <div className="lab catalog">
-      <div>
-        <small>{t.demo}</small>
-        <h3>{t.title}</h3>
-        <p>{t.help}</p>
-        <label>
-          {t.definition}
-          <select value={def} onChange={(e) => select(e.target.value as Definition)}>
-            <option value="rooms">{t.rooms}</option>
-            <option value="tools">{t.tools}</option>
-          </select>
-        </label>
-        <Editor key={def + version} def={def} t={t} />
-        <button className="contact reset" type="button" onClick={() => reset(version + 1)}>
+    <div className="lab catalog reference-engine" data-definition={definition}>
+      <div className="engine-heading">
+        <div>
+          <small>{t.demo}</small>
+          <h3>{t.title}</h3>
+          <p>{t.help}</p>
+        </div>
+        {discoveryActive && (
+          <span className="engine-signal" aria-hidden="true">
+            {t.discovery}
+          </span>
+        )}
+      </div>
+
+      <section className="engine-scene" aria-label={t.scene}>
+        <section className="engine-definition" aria-labelledby="engine-definition-title">
+          <div className="engine-zone-label">
+            <span>01</span>
+            <h4 id="engine-definition-title">{t.definition}</h4>
+          </div>
+          <fieldset className="definition-orbit">
+            <legend className="visually-hidden">{t.chooseDefinition}</legend>
+            {choices.map((item, index) => (
+              <button
+                className={`definition-node node-${item}`}
+                data-selected={definition === item}
+                key={item}
+                onClick={() => chooseDefinition(item)}
+                type="button"
+                aria-pressed={definition === item}
+              >
+                <span className="node-index">0{index + 1}</span>
+                <strong>{t[item]}</strong>
+              </button>
+            ))}
+          </fieldset>
+          <div className="capability-list">
+            <div className="engine-zone-label">
+              <span>02</span>
+              <h4>{t.capabilities}</h4>
+            </div>
+            {allowedFeatures(definition).map((feature) => (
+              <label className="capability" key={feature}>
+                <input
+                  checked={enabled.includes(feature)}
+                  onChange={() => toggleFeature(feature)}
+                  type="checkbox"
+                />
+                <span>{t[featureNames[feature]]}</span>
+                <i aria-hidden="true" />
+              </label>
+            ))}
+            <p className="capability-note">{t.boundary}</p>
+          </div>
+        </section>
+
+        <div className="engine-bridge" aria-hidden="true">
+          <svg viewBox="0 0 170 320" preserveAspectRatio="none">
+            <title>{t.scene}</title>
+            <path d="M0 64 C70 64 68 160 170 160" />
+            <path d="M0 160 C70 160 90 160 170 160" />
+            <path d="M0 256 C70 256 68 160 170 160" />
+            <circle cx="86" cy="160" r="7" />
+          </svg>
+        </div>
+
+        <section className="engine-core" aria-label={t.sharedEngine}>
+          <div className="engine-zone-label">
+            <span>03</span>
+            <h4>{t.engine}</h4>
+          </div>
+          <div className="core-mark" aria-hidden="true">
+            <span className="core-ring ring-one" />
+            <span className="core-ring ring-two" />
+            <span className="core-square" />
+            <span className="core-dot" />
+          </div>
+          <strong>{t.shared}</strong>
+          <small>{t.stable}</small>
+          <div className="core-slots" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </div>
+        </section>
+
+        <div className="engine-bridge bridge-result" aria-hidden="true">
+          <svg viewBox="0 0 170 320" preserveAspectRatio="none">
+            <title>{t.scene}</title>
+            <path d="M0 160 C72 160 98 72 170 72" />
+            <path d="M0 160 C72 160 98 160 170 160" />
+            <path d="M0 160 C72 160 98 248 170 248" />
+            <circle cx="84" cy="160" r="7" />
+          </svg>
+        </div>
+
+        <section className="engine-result" aria-labelledby="engine-result-title">
+          <div className="engine-zone-label">
+            <span>04</span>
+            <h4 id="engine-result-title">
+              {t.result} / {t[definition]}
+            </h4>
+          </div>
+          <div className="result-schema">
+            <span>{t.nameField}</span>
+            {enabled.includes("category") && <span>{t.category}</span>}
+            {enabled.includes("image") && <span>{t.image}</span>}
+            {enabled.includes("capacity") && <span>{t.capacity}</span>}
+            {enabled.includes("properties") && <span>{t.properties}</span>}
+          </div>
+          <div
+            className={`entry-stack ${rows.length === 0 ? "is-empty" : ""}`}
+            aria-live="polite"
+            aria-relevant="additions text"
+          >
+            {rows.length === 0 ? (
+              <p>{t.empty}</p>
+            ) : (
+              rows.map((row) => {
+                const entry = entries[row.index];
+                return (
+                  <article
+                    className="entry-object"
+                    data-tone={row.image ?? "plain"}
+                    key={`${definition}-${row.index}`}
+                  >
+                    {row.image && (
+                      <span className="entry-image" aria-hidden="true">
+                        <i />
+                      </span>
+                    )}
+                    <label className="entry-name">
+                      <span className="visually-hidden">
+                        {t.nameField} {row.index + 1}
+                      </span>
+                      <input
+                        maxLength={32}
+                        value={entry.name}
+                        onChange={(event) => changeEntry(row.index, { name: event.target.value })}
+                      />
+                    </label>
+                    <div className="entry-meta">
+                      {row.category && <span>{t[row.category]}</span>}
+                      {row.capacity !== null && (
+                        <label>
+                          <span>{t.capacity}</span>
+                          <input
+                            aria-label={`${t.capacity} ${row.index + 1}`}
+                            max={80}
+                            min={0}
+                            onChange={(event) =>
+                              changeEntry(row.index, { capacity: Number(event.target.value) })
+                            }
+                            type="number"
+                            value={entry.capacity}
+                          />
+                        </label>
+                      )}
+                      {row.properties !== null && (
+                        <label>
+                          <span>{t.properties}</span>
+                          <input
+                            aria-label={`${t.properties} ${row.index + 1}`}
+                            maxLength={36}
+                            onChange={(event) =>
+                              changeEntry(row.index, { properties: event.target.value })
+                            }
+                            value={entry.properties}
+                          />
+                        </label>
+                      )}
+                    </div>
+                  </article>
+                );
+              })
+            )}
+          </div>
+          <div className="result-foot">
+            <span>
+              {rows.length} {t.entries}
+            </span>
+            <span>{t.dataSeparate}</span>
+          </div>
+        </section>
+      </section>
+
+      <div className="engine-footer">
+        <p>{t.explainer}</p>
+        <button className="reset" onClick={reset} type="button">
           {t.reset}
         </button>
       </div>
     </div>
-  );
-}
-function Editor({ def, t }: { def: Definition; t: Labels }) {
-  const [enabled, toggle] = useState<Feature[]>(["group"]);
-  const [entries, update] = useState<Entry[]>([
-    { name: t[`${def}A` as "roomsA" | "toolsA"], group: "b", color: "pink", capacity: 6 },
-    { name: t[`${def}B` as "roomsB" | "toolsB"], group: "a", color: "yellow", capacity: 12 },
-  ]);
-  const rows = project(def, enabled, entries);
-  function change(index: number, patch: Partial<Entry>) {
-    update(entries.map((e, i) => (i === index ? { ...e, ...patch } : e)));
-  }
-  return (
-    <>
-      <fieldset>
-        <legend>{t.features}</legend>
-        {definitions[def].map((key) => (
-          <label key={key}>
-            <input
-              type="checkbox"
-              checked={enabled.includes(key)}
-              onChange={(e) =>
-                toggle(e.target.checked ? [...enabled, key] : enabled.filter((k) => k !== key))
-              }
-            />
-            {t[key]}
-          </label>
-        ))}
-      </fieldset>
-      {entries.map((entry, i) => (
-        <fieldset key={String(i)}>
-          <legend>
-            {t.entry} 0{i + 1}
-          </legend>
-          <label>
-            {t.name}
-            <input
-              maxLength={26}
-              value={entry.name}
-              onChange={(e) => change(i, { name: e.target.value })}
-            />
-          </label>
-          {enabled.includes("group") && (
-            <label>
-              {t.group}
-              <select
-                value={entry.group}
-                onChange={(e) => change(i, { group: e.target.value as Entry["group"] })}
-              >
-                <option value="a">{t.a}</option>
-                <option value="b">{t.b}</option>
-              </select>
-            </label>
-          )}
-          {enabled.includes("color") && (
-            <label>
-              {t.color}
-              <select
-                value={entry.color}
-                onChange={(e) => change(i, { color: e.target.value as Entry["color"] })}
-              >
-                <option value="pink">{t.pink}</option>
-                <option value="yellow">{t.yellow}</option>
-              </select>
-            </label>
-          )}
-          {enabled.includes("capacity") && (
-            <label>
-              {t.capacity}
-              <select
-                value={entry.capacity}
-                onChange={(e) => change(i, { capacity: Number(e.target.value) })}
-              >
-                {[4, 6, 12, 24].map((n) => (
-                  <option key={n}>{n}</option>
-                ))}
-              </select>
-            </label>
-          )}
-        </fieldset>
-      ))}
-
-      <div className="preview" aria-live="polite" aria-atomic="true">
-        <small>
-          {t.preview} / {t[def]}
-        </small>
-        {rows.length === 0 && <p>{t.empty}</p>}
-        {rows.map((row) => (
-          <div
-            key={row.index}
-            style={{ background: row.color ? `var(--${row.color})` : "var(--paper)" }}
-          >
-            <small>
-              0{row.index + 1} {row.group && t[row.group]} {row.color && ` / ${t[row.color]}`}
-            </small>
-            <strong>{row.name}</strong>
-            {row.capacity && (
-              <p>
-                {row.capacity} {t.places}
-              </p>
-            )}
-          </div>
-        ))}
-      </div>
-    </>
   );
 }

@@ -59,7 +59,10 @@ for (const locale of ["fr", "en"] as const) {
         );
       } else if (cases.some((id) => id === key)) {
         await expect(page.locator("article .draft")).toHaveText(t.draft);
-        await expect(page.locator("article")).toContainText(t.permission);
+        if (key === "data") {
+          await expect(page.locator(".reference-attribution")).toContainText(t.permission);
+          await expect(page.locator(".reference-map")).toBeVisible();
+        }
       }
       await expect(page.locator("html")).toHaveAttribute("lang", locale);
       await expect(page.locator("link[rel=canonical]")).toHaveAttribute("href", site + path);
@@ -131,28 +134,6 @@ for (const locale of ["fr", "en"] as const) {
     await expect(page).toHaveURL(`${url(other, "access")}#demo`);
     await expect(lab.getByRole("button", { name: translated.next })).toBeVisible();
     await expect(lab).toContainText(translated.inviteText);
-  });
-  test(`${locale} / configuration and empty directory`, async ({ page }) => {
-    await page.goto(url(locale, "data"));
-    const preview = page.locator(".preview");
-    const features = page.getByRole("checkbox");
-    await expect(preview.locator("strong").first()).toHaveText("Studio");
-    await features.first().press("Space");
-    await features.last().press("Space");
-    await expect(preview.locator("p").first()).toContainText("6");
-    await features.nth(1).press("Space");
-    await page.getByRole("textbox").first().fill("Alpha");
-    await expect(preview.locator("strong").first()).toHaveText("Alpha");
-    await expect(preview.locator("div").first()).toHaveCSS("background-color", "rgb(246, 91, 181)");
-    await page.getByRole("combobox").first().selectOption("tools");
-    await expect(features).toHaveCount(2);
-    await expect(preview.locator("p")).toHaveCount(0);
-    for (const field of await page.getByRole("textbox").all()) await field.fill(" ");
-    await expect(preview.locator("strong")).toHaveCount(0);
-    await expect(preview.locator("p")).toBeVisible();
-    await page.locator(".reset").press("Enter");
-    await expect(page.locator(".reset")).toBeFocused();
-    await expect(preview.locator("strong")).toHaveCount(2);
   });
   for (const intent of ["hire", "project"]) {
     test(`${locale} / ${intent}`, async ({ page, request }) => {

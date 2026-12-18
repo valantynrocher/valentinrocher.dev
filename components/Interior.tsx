@@ -225,6 +225,116 @@ function AccessStudy({ locale }: Props) {
   );
 }
 
+function ReferenceStudy({ locale }: Props) {
+  const t = copy[locale];
+  const labels = locale === "fr" ? catalogFr : catalogEn;
+  return (
+    <>
+      <h1>{t.dataTitle}</h1>
+      <section className="spread intro reference-intro">
+        <div>
+          <small>{t.dataNeedHeading}</small>
+          <p>{t.dataContext}</p>
+          <h2>{t.dataDesignHeading}</h2>
+          <p>{t.dataProblem}</p>
+          <a href="#demo" className="primary">
+            {t.tryIt} →
+          </a>
+        </div>
+        <figure className="reference-map" aria-label={t.dataFigure}>
+          <div className="map-source">
+            <small>{locale === "fr" ? "Départ" : "Starting point"}</small>
+            <strong>04</strong>
+            <span>{locale === "fr" ? "référentiels initiaux" : "initial references"}</span>
+          </div>
+          <div className="map-core">
+            <i aria-hidden="true" />
+            <strong>{locale === "fr" ? "Socle partagé" : "Shared foundation"}</strong>
+            <small>
+              {locale === "fr"
+                ? "Définition · capacités · données"
+                : "Definition · capabilities · data"}
+            </small>
+          </div>
+          <div className="map-result">
+            <small>
+              {locale === "fr" ? "Neylia V2" : "Neylia V2"}
+              <em>11</em>
+            </small>
+            <span>{locale === "fr" ? "référentiels" : "references"}</span>
+          </div>
+          <figcaption>{t.dataFigure}</figcaption>
+        </figure>
+      </section>
+      <section className="spread chapter reference-chapter">
+        <div>
+          <small>{t.role}</small>
+          <h2>{t.dataInitiativeHeading}</h2>
+        </div>
+        <div>
+          <p>{t.dataChoice}</p>
+        </div>
+      </section>
+      <section className="reference-model">
+        <small>{t.dataModelHeading}</small>
+        <p>{t.dataModelCopy}</p>
+        <div className="model-separation">
+          <div>
+            <span>01</span>
+            <strong>{t.definition}</strong>
+            <small>{locale === "fr" ? "Type de référentiel" : "Reference type"}</small>
+          </div>
+          <div>
+            <span>02</span>
+            <strong>{locale === "fr" ? "Capacités" : "Capabilities"}</strong>
+            <small>{locale === "fr" ? "Possibilités autorisées" : "Allowed functions"}</small>
+          </div>
+          <div>
+            <span>03</span>
+            <strong>{locale === "fr" ? "Données" : "Data"}</strong>
+            <small>
+              {locale === "fr" ? "Entrées communes ou client" : "Shared or client entries"}
+            </small>
+          </div>
+        </div>
+      </section>
+      <section id="demo" className="reference-demo">
+        <Catalog labels={labels} />
+      </section>
+      <section className="spread chapter reference-chapter">
+        <div>
+          <small>{t.outcome}</small>
+          <h2>{t.dataResultHeading}</h2>
+        </div>
+        <div>
+          <p>{t.dataResultCopy}</p>
+          <p>{t.dataOutcome}</p>
+        </div>
+      </section>
+      <section className="choice reference-lesson">
+        <small>{t.dataEvolutionHeading}</small>
+        <h2>{t.dataEvolutionHeading}</h2>
+        <p>{t.dataEvolutionCopy}</p>
+        <p>{t.dataLesson}</p>
+      </section>
+      <section className="reference-attribution">
+        <h2>{t.proof}</h2>
+        <dl>
+          <div>
+            <dt>{t.role}</dt>
+            <dd>{t.dataRole}</dd>
+          </div>
+          <div>
+            <dt>{t.contribution}</dt>
+            <dd>{t.dataContribution}</dd>
+          </div>
+        </dl>
+        <small>{t.permission}</small>
+      </section>
+    </>
+  );
+}
+
 function DraftStudy({ locale, id }: Props & { id: Exclude<Story, "access"> }) {
   const t = copy[locale];
   return (
@@ -294,7 +404,13 @@ function Study({ locale, id }: Props & { id: Story }) {
         ← {t.work}
       </a>
       {publication[id] === "draft" && <small className="draft">{t.draft}</small>}
-      {id === "access" ? <AccessStudy locale={locale} /> : <DraftStudy locale={locale} id={id} />}
+      {id === "access" ? (
+        <AccessStudy locale={locale} />
+      ) : id === "data" ? (
+        <ReferenceStudy locale={locale} />
+      ) : (
+        <DraftStudy locale={locale} id={id} />
+      )}
       <a className="intent" href={url(locale, next)}>
         <div>
           <small>{t.next}</small>
