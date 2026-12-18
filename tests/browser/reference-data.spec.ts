@@ -18,6 +18,7 @@ test("the guided story starts when visible, completes once, then offers variants
   for (const title of [fr.sceneTitle2, fr.sceneTitle3, fr.sceneTitle4, fr.sceneTitle5]) {
     await page.clock.fastForward(5200);
     await expect(scene.locator(".case006-copy h3")).toHaveText(title);
+    await page.waitForTimeout(800);
     await page.screenshot({
       path: info.outputPath(
         `scene-${title === fr.sceneTitle5 ? "5-result" : title === fr.sceneTitle4 ? "4-variants" : title === fr.sceneTitle3 ? "3-decision" : "2-overlap"}.png`,
