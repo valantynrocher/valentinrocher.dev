@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
-import { Interior, metadata } from "../../../components/Portfolio";
+import { Interior } from "../../../components/Interior";
+import { metadata } from "../../../components/Portfolio";
 import { pages, paths } from "../../../content/site";
 import type { Locale } from "../../../i18n/locales";
 
