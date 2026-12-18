@@ -3,6 +3,7 @@ import { z } from "zod";
 import { allocation, initial, transition } from "../../components/case-005/access";
 import seatsEn from "../../components/case-005/en.json";
 import seatsFr from "../../components/case-005/fr.json";
+import { scenes, snapshot } from "../../components/case-005/story";
 import { type Entry, project } from "../../components/case-006/catalog";
 import catalogEn from "../../components/case-006/en.json";
 import catalogFr from "../../components/case-006/fr.json";
@@ -34,6 +35,19 @@ it.each([
 });
 
 describe("access", () => {
+  it("plays the failed attempt before adding capacity and activating Sam", () => {
+    expect(scenes.map((_, i) => snapshot(i, false))).toEqual([
+      { paid: 2, active: 2, invited: 0, free: 0 },
+      { paid: 2, active: 2, invited: 1, free: 0 },
+      { paid: 2, active: 2, invited: 1, free: 0 },
+      { paid: 3, active: 2, invited: 1, free: 1 },
+      { paid: 3, active: 3, invited: 0, free: 0 },
+      { paid: 3, active: 3, invited: 0, free: 0 },
+    ]);
+    scenes.forEach(({ actionMs }, i) => {
+      if (actionMs) expect(snapshot(i, true)).toEqual(snapshot(i - 1, false));
+    });
+  });
   it("blocks acceptance without a seat or invitation", () => {
     const pending = transition(initial, "invite");
     expect(allocation(pending)).toEqual({ active: 2, paid: 2, free: 0, invited: 1 });

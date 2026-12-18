@@ -1,194 +1,283 @@
 "use client";
-import { motion, useReducedMotion } from "motion/react";
-import { useRef, useState } from "react";
-import { allocation, initial, transition } from "./access";
+
+import type { CSSProperties } from "react";
 import type fr from "./fr.json";
+import { Portrait } from "./Portrait";
+import styles from "./Seats.module.css";
+import { last, scenes, snapshot } from "./story";
+import { usePlayback } from "./usePlayback";
 
 type Labels = typeof fr;
-const face =
-  "M-183 -10 -18 -99 Q0 -109 18 -99 L183 -10 Q201 0 183 10 L18 99 Q0 109 -18 99 L-183 10 Q-201 0 -183 -10Z";
-function Plate({ color }: { color: string }) {
+
+const paths = {
+  pause: "M8 5v14M16 5v14",
+  play: "M7 4v16l12-8Z",
+  replay: "M4 10a8 8 0 1 1 1 7M4 4v6h6",
+  prev: "M15 5l-7 7 7 7",
+  next: "M9 5l7 7-7 7",
+  mail: "M2 5h20v14H2zM2 5l10 8L22 5",
+  check: "M4 12l5 5L20 6",
+  lock: "M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3",
+  search: "M16 16l5 5M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0",
+};
+
+function Icon({ name }: { name: keyof typeof paths }) {
   return (
-    <>
-      <path d="M-192 0v19q0 6 9 10l165 89q18 10 36 0l165-89q9-4 9-10V0" fill={color} />
-      <path d="M0 104v19q9 0 18-5l165-89q9-4 9-10V0Z" fill="url(#hatch)" />
-      <path d={face} fill={color} />
-      {[-158, 158].map((x) => (
-        <ellipse key={x} cx={x} rx="5" ry="3" fill="currentColor" />
-      ))}
-    </>
+    <svg
+      viewBox="0 0 24 24"
+      width="20"
+      height="20"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={paths[name]} />
+    </svg>
   );
 }
-function Person({ x, y }: { x: number; y: number }) {
+
+function Badges({ t, state }: { t: Labels; state: ReturnType<typeof snapshot> }) {
+  const { paid, active, free } = state;
   return (
-    <g transform={`translate(${x} ${y})`}>
-      <ellipse rx="39" ry="19" cx="7" cy="3" fill="currentColor" />
-      <path d="M-33 0v-12a33 33 0 0 1 66 0V0C28 19-28 19-33 0Z" fill="var(--paper)" />
-      <path d="M11 -41Q32 -36 32 -10V0Q29 8 17 10Q25 -20 11 -41" fill="url(#hatch)" stroke="none" />
-      <circle cy="-56" cx="3" r="23" fill="currentColor" />
-      <circle cy="-60" r="23" fill="var(--paper)" />
-    </g>
-  );
-}
-export function Seats({ labels }: { labels: Labels }) {
-  const [state, setState] = useState(initial);
-  const primary = useRef<HTMLButtonElement>(null);
-  const reduced = useReducedMotion();
-  const { active, invited, free, paid } = allocation(state);
-  const step =
-    active === 3 ? "full" : invited ? (free ? "pending" : "blocked") : free ? "ready" : "initial";
-  const action = invited ? (free ? "accept" : "expand") : "invite";
-  return (
-    <figure className="lab seats">
-      <svg
-        viewBox="0 0 600 510"
-        aria-hidden="true"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.6"
-        strokeLinejoin="round"
-      >
-        <defs>
-          <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse">
-            <path d="M0 5 5 0M-1 1 1-1M4 6 6 4" strokeWidth="1.5" />
-          </pattern>
-        </defs>
-        <g strokeWidth="1.5">
-          <path d="M50 54h18m-9-9v18M50 452h18m-9-9v18M524 452h18m-9-9v18" />
-          <path
-            strokeDasharray="5 6"
-            d="M108 132V370M492 132V370M300 24V493M70 245 530 493M530 245 70 493"
-          />
-        </g>
-        <g transform="translate(300 360)">
-          <path d={face} transform="translate(0 34)" fill="currentColor" />
-          <Plate color="var(--yellow)" />
-          {[-1, 0, 1].slice(0, paid).map((n) => (
-            <g
-              key={n}
-              transform={`translate(${n * 54 - 32} ${n * 29 + 23}) matrix(1 .54 -1 .54 0 0)`}
-            >
-              <rect
-                x="-20"
-                y="-20"
-                width="40"
-                height="40"
-                rx="6"
-                fill={n + 2 <= active ? "currentColor" : "none"}
-                strokeDasharray={n + 2 <= active ? undefined : "5 4"}
-              />
-              {n + 2 <= active && <path d="M-10 0 -3 8 11 -9" stroke="white" strokeWidth="4" />}
-            </g>
-          ))}
-        </g>
-        <g transform="translate(300 246)">
-          <Plate color="var(--coral)" />
-          <path
-            d="M-134 5 -51 50 42 0 123 44M-93 -17 -51 6 22 6 72 33 0 72 -29 56M78 -15 134 15M-94 32 -120 46"
-            strokeWidth="4"
-          />
-          {[
-            [-134, 5],
-            [-51, 50],
-            [0, 72],
-            [123, 44],
-            [134, 15],
-          ].map(([x, y]) => (
-            <ellipse key={x} cx={x} cy={y} rx="10" ry="6" fill="var(--paper)" />
-          ))}
-        </g>
-        <g transform="translate(300 132)">
-          <Plate color="var(--pink)" />
-          <Person x={0} y={-28} />
-          <Person x={-78} y={11} />
-          <motion.g
-            key={step}
-            initial={step === "initial" || reduced ? false : { opacity: 0, y: -16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: reduced ? 0 : 0.32 }}
-          >
-            {active === 3 ? (
-              <Person x={78} y={11} />
-            ) : (
-              <g transform="translate(78 11)">
-                <ellipse
-                  rx="40"
-                  ry="21"
-                  strokeDasharray="6 4"
-                  fill={invited ? "var(--yellow)" : "none"}
-                />
-                {invited ? (
-                  <path d="M-18 10V-13H18V10ZM-18-13 0 1 18-13" fill="var(--paper)" />
-                ) : (
-                  <path strokeWidth="4" d="M-13 0H13M0-10V10" />
-                )}
-              </g>
-            )}
-          </motion.g>
-        </g>
-        <g strokeWidth="1.5">
-          <path d="M433 97 488 65H564M152 255 93 222H29M429 388 493 354H564" />
-          {[
-            [433, 97],
-            [152, 255],
-            [429, 388],
-          ].map(([x, y]) => (
-            <circle key={x} cx={x} cy={y} r="5" fill="currentColor" />
-          ))}
-        </g>
-        <g fill="currentColor" stroke="none" fontSize="18">
-          <text x="488" y="55">
-            {labels.people}
-          </text>
-          <text x="29" y="212">
-            {labels.rules}
-          </text>
-          <text x="493" y="344">
-            {labels.seats}
-          </text>
-        </g>
-      </svg>
-      <figcaption>
-        <small>{labels.demo}</small>
-        <h3>{labels.title}</h3>
-        <p>{labels.rule}</p>
-        <div aria-live="polite" aria-atomic="true">
-          <dl>
-            {Object.entries({ paid, active, invited, free }).map(([key, value]) => (
-              <div key={key}>
-                <dt>{labels[key as keyof Labels]}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="notice">{labels[step]}</p>
+    <div className={styles.system}>
+      <div className={styles.rack} data-count={paid}>
+        {["Léa", "Noé", "Sam"].slice(0, paid).map((name, i) => (
+          <div key={name} className={styles.pass} data-empty={i >= active}>
+            <div className={styles.print} key={i >= active ? "empty" : name}>
+              {i >= active ? <span aria-hidden="true">+</span> : <Icon name="check" />}
+              {i >= active ? t.available : name}
+            </div>
+          </div>
+        ))}
+        <div className={styles.glass}>
+          <strong>
+            {active} / {paid}
+          </strong>{" "}
+          {t.assigned}
         </div>
-        <div className="flex flex-wrap gap-3">
+      </div>
+      <div className={styles.availability}>{free ? t.space : t.full}</div>
+    </div>
+  );
+}
+
+function Exchange({ t, index, acting }: { t: Labels; index: number; acting: boolean }) {
+  const id = scenes[index].id;
+  const state = snapshot(index, acting);
+  const joined = state.active === 3;
+  const checking = acting && (id === "blocked" || id === "join");
+  const admin = {
+    team: t.workspace,
+    invite: acting ? t.sending : t.sent,
+    blocked: t.sent,
+    expand: acting ? t.adding : t.added,
+    join: joined ? t.complete : t.added,
+    summary: t.complete,
+  }[id];
+  const sam = joined
+    ? t.granted
+    : checking
+      ? t.checking
+      : state.invited
+        ? id === "blocked"
+          ? t.waiting
+          : t.pending
+        : t.noAccess;
+  const signal = joined ? "check" : id === "blocked" ? "lock" : "mail";
+  return (
+    <div className={styles.exchange}>
+      <div className={styles.route} aria-hidden="true">
+        {acting && id !== "expand" ? (
+          <div className={styles.travel}>
+            <Icon name={id === "invite" ? "mail" : "search"} />
+          </div>
+        ) : (
+          id !== "team" && (
+            <div className={styles.signal} key={signal}>
+              <Icon name={signal} />
+            </div>
+          )
+        )}
+      </div>
+      <div className={styles.actor}>
+        <Portrait admin />
+        <strong>Léa</strong>
+        <span>{t.admin}</span>
+        <b>{admin}</b>
+      </div>
+      <Badges t={t} state={state} />
+      <div className={styles.actor}>
+        <Portrait />
+        <strong>Sam</strong>
+        <span>{t.guest}</span>
+        <b>{sam}</b>
+      </div>
+    </div>
+  );
+}
+
+const metrics = ["paid", "active", "invited", "free"] as const;
+function Counts({ t, index }: { t: Labels; index: number }) {
+  const state = snapshot(index, false);
+  return (
+    <dl>
+      {metrics.map((key) => (
+        <div key={key}>
+          <dt>{t[key]}</dt>
+          <dd>{state[key]}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+function Summary({ t }: { t: Labels }) {
+  return (
+    <div className={styles.conclusion}>
+      <div className={styles.equation}>
+        <span>{t.capacity}</span>
+        <b>≠</b>
+        <span>{t.membership}</span>
+        <b>≠</b>
+        <span>{t.invitation}</span>
+      </div>
+      <Counts t={t} index={last} />
+    </div>
+  );
+}
+
+function Controls({ t, player }: { t: Labels; player: ReturnType<typeof usePlayback> }) {
+  const {
+    frame: { index, revision },
+    playing,
+    reduced,
+    seek,
+    toggle,
+    replay,
+  } = player;
+  const end = index === last;
+  const primary = playing ? "pause" : "play";
+  return (
+    <div className={styles.controls}>
+      {!reduced && (
+        <button
+          type="button"
+          onClick={end ? replay : toggle}
+          aria-label={t[primary]}
+          title={t[primary]}
+        >
+          <Icon name={primary} />
+        </button>
+      )}
+      <button
+        type="button"
+        onClick={() => index > 0 && seek(index - 1)}
+        aria-disabled={!index}
+        aria-label={t.prev}
+        title={t.prev}
+      >
+        <Icon name="prev" />
+      </button>
+      <div className={styles.steps}>
+        {scenes.map(({ id }, i) => (
           <button
             type="button"
-            ref={primary}
-            onClick={() => setState(active === 3 ? initial : transition(state, action))}
+            key={id}
+            onClick={() => seek(i)}
+            aria-current={index === i ? "step" : undefined}
+            aria-label={`${t.scene} ${i + 1} · ${t[id]}`}
+            title={t[id]}
+            data-done={i < index || end}
           >
-            {active === 3 ? labels.reset : labels[action]}
+            <i key={index === i ? revision : "other"} />
           </button>
-          {!invited && !free && active === 2 && (
-            <button
-              type="button"
-              onClick={() => {
-                setState(transition(state, "expand"));
-                primary.current?.focus();
-              }}
-            >
-              {labels.expand}
-            </button>
-          )}
-          {active < 3 && (
-            <button type="button" onClick={() => setState(initial)}>
-              {labels.reset}
-            </button>
-          )}
+        ))}
+      </div>
+      <button
+        type="button"
+        onClick={() => !end && seek(index + 1)}
+        aria-disabled={end}
+        aria-label={t.next}
+        title={t.next}
+      >
+        <Icon name="next" />
+      </button>
+      <button
+        type="button"
+        onClick={replay}
+        aria-label={reduced ? t.reset : t.replay}
+        title={reduced ? t.reset : t.replay}
+      >
+        <Icon name="replay" />
+      </button>
+    </div>
+  );
+}
+
+function Transcript({ t }: { t: Labels }) {
+  return (
+    <details className={styles.transcript}>
+      <summary>{t.transcript}</summary>
+      <ol>
+        {scenes.map(({ id }, i) => (
+          <li key={id}>
+            <strong>{t[id]}</strong> {t[`${id}Text`]}
+            {i === last && <Counts t={t} index={last} />}
+          </li>
+        ))}
+      </ol>
+    </details>
+  );
+}
+
+export function Seats({ labels: t }: { labels: Labels }) {
+  const player = usePlayback();
+  const {
+    stage,
+    frame: { index, acting, manual },
+    running,
+    reduced,
+  } = player;
+  const { id, actionMs, readMs } = scenes[index];
+  const timing = { "--action": `${actionMs}ms`, "--read": `${readMs}ms` } as CSSProperties;
+  return (
+    <div className={styles.story}>
+      <div className={styles.intro}>
+        <h3 id="story-title">{t.title}</h3>
+        <small>{t.demo}</small>
+      </div>
+      <section
+        className={styles.theatre}
+        ref={stage}
+        aria-labelledby="story-title"
+        data-scene={id}
+        data-running={running}
+        data-acting={acting}
+        data-manual={manual}
+        style={timing}
+      >
+        <div className={styles.caption} key={id}>
+          <div>
+            <span>
+              {t.scene} 0{index + 1} / 0{scenes.length}
+            </span>
+            <h4>{t[id]}</h4>
+          </div>
+          <p>{t[`${id}Text`]}</p>
         </div>
-      </figcaption>
-    </figure>
+        {id === "summary" ? <Summary t={t} /> : <Exchange t={t} index={index} acting={acting} />}
+        {reduced !== undefined ? (
+          <Controls player={player} t={t} />
+        ) : (
+          <div className={styles.reserve} />
+        )}
+        <div className="sr-only" role="status" aria-atomic="true">
+          {manual && `${t[id]} — ${t[`${id}Text`]}`}
+        </div>
+      </section>
+      <Transcript t={t} />
+    </div>
   );
 }

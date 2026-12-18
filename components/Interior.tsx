@@ -2,9 +2,9 @@ import studyEn from "../content/access.en.json";
 import studyFr from "../content/access.fr.json";
 import { cases, type Page, profile, publication, type Story, sources, url } from "../content/site";
 import type { Locale } from "../i18n/locales";
+import { AccessStory } from "./case-005/AccessStory";
 import seatsEn from "./case-005/en.json";
 import seatsFr from "./case-005/fr.json";
-import { Seats } from "./case-005/Seats";
 import { Catalog } from "./case-006/Directory";
 import catalogEn from "./case-006/en.json";
 import catalogFr from "./case-006/fr.json";
@@ -197,7 +197,7 @@ function AccessStudy({ locale }: Props) {
         </ol>
       </section>
       <section id="demo">
-        <Seats labels={locale === "fr" ? seatsFr : seatsEn} />
+        <AccessStory labels={locale === "fr" ? seatsFr : seatsEn} />
       </section>
       <section className="spread chapter">
         <h2>{study.delivery}</h2>

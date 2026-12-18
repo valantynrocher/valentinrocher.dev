@@ -1,5 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import seatsEn from "../../components/case-005/en.json";
+import seatsFr from "../../components/case-005/fr.json";
 import studyEn from "../../content/access.en.json";
 import studyFr from "../../content/access.fr.json";
 import en from "../../content/en.json";
@@ -83,23 +85,36 @@ for (const locale of ["fr", "en"] as const) {
       }
     });
   }
-  test(`${locale} / invitation with no capacity`, async ({ page }) => {
+  test(`${locale} / access story by keyboard and language switch`, async ({ page }) => {
+    const labels = locale === "fr" ? seatsFr : seatsEn;
+    const translated = locale === "fr" ? seatsEn : seatsFr;
     await page.goto(url(locale, "access"));
     await page.locator(".intro .primary").click();
-    const lab = page.locator("#demo");
+    const lab = page.locator("#demo [data-scene]");
     await expect(lab).toBeInViewport();
-    const button = lab.getByRole("button").first();
+    const button = lab.getByRole("button", { name: labels.next });
     await button.press("Enter");
-    await expect(lab.locator("dd")).toHaveText(["2", "2", "1", "0"]);
+    await expect(lab).toContainText(labels.pending);
+    await expect(lab).toContainText("2 / 2");
     await button.press("Space");
-    await expect(lab.locator("dd")).toHaveText(["3", "2", "1", "1"]);
+    await expect(lab).toContainText(labels.waiting);
+    await expect(lab.getByRole("status")).toContainText(labels.blockedText);
+    await expect(lab).toContainText("2 / 2");
+    await button.press("Enter");
+    await expect(lab).toContainText("2 / 3");
+    await expect(lab).toContainText(labels.pending);
     await button.press("Enter");
     await expect(button).toBeFocused();
-    await expect(lab.locator("dd")).toHaveText(["3", "3", "0", "0"]);
+    await expect(lab).toContainText(labels.granted);
+    await expect(lab).toContainText("3 / 3");
     await button.press("Enter");
-    await expect(lab.locator("dd")).toHaveText(["2", "2", "0", "0"]);
+    await expect(lab.locator("dd")).toHaveText(["3", "3", "0", "0"]);
+    await lab.getByRole("button", { name: labels.prev }).press("Space");
+    await expect(lab).toHaveAttribute("data-scene", "join");
     await page.locator(`.lang a[lang=${other}]`).click();
     await expect(page).toHaveURL(`${url(other, "access")}#demo`);
+    await expect(lab.getByRole("button", { name: translated.next })).toBeVisible();
+    await expect(lab).toContainText(translated.teamText);
   });
   test(`${locale} / configuration and empty directory`, async ({ page }) => {
     await page.goto(url(locale, "data"));
