@@ -1,0 +1,119 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+import { pages, profile, url } from "../../content/site";
+import { site } from "../../i18n/locales";
+
+for (const locale of ["fr", "en"] as const) {
+  const other = locale === "fr" ? "en" : "fr";
+  for (const key of pages.filter((p) => p !== "home")) {
+    test(`${locale} / ${key}`, async ({ page }, info) => {
+      const path = url(locale, key);
+      const response = await page.goto(path);
+      expect(response?.status()).toBe(200);
+      await expect(page.locator("h1")).toHaveCount(1);
+      await expect(page.locator("html")).toHaveAttribute("lang", locale);
+      await expect(page.locator("link[rel=canonical]")).toHaveAttribute("href", site + path);
+      await expect(page.locator(`link[hreflang=${other}]`)).toHaveAttribute(
+        "href",
+        site + url(other, key),
+      );
+      await expect(page.locator("meta[name=robots]")).toHaveAttribute("content", /noindex/);
+      await expect(page.locator(`.lang a[lang=${other}]`)).toHaveAttribute("href", url(other, key));
+      await page.evaluate(() => document.fonts.ready);
+      await page.screenshot({
+        path: info.outputPath(`${key}.png`),
+        fullPage: true,
+        animations: "disabled",
+      });
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      expect.soft(violations.map((v) => [v.id, v.nodes.map((n) => n.target)])).toEqual([]);
+      for (const width of [320, 390, 801, 1024]) {
+        await page.setViewportSize({ width, height: 844 });
+        expect
+          .soft(await page.evaluate(() => document.documentElement.scrollWidth), path)
+          .toBe(width);
+      }
+    });
+  }
+  test(`${locale} / invitation with no capacity`, async ({ page }) => {
+    await page.goto(`${url(locale, "access")}#demo`);
+    const lab = page.locator("#demo");
+    const button = lab.getByRole("button").first();
+    await button.press("Enter");
+    await expect(lab.locator("dd")).toHaveText(["2", "2", "1", "0"]);
+    await button.press("Space");
+    await expect(lab.locator("dd")).toHaveText(["3", "2", "1", "1"]);
+    await button.press("Enter");
+    await expect(button).toBeFocused();
+    await expect(lab.locator("dd")).toHaveText(["3", "3", "0", "0"]);
+    await button.press("Enter");
+    await expect(lab.locator("dd")).toHaveText(["2", "2", "0", "0"]);
+    await page.locator(`.lang a[lang=${other}]`).click();
+    await expect(page).toHaveURL(`${url(other, "access")}#demo`);
+  });
+  test(`${locale} / configuration and empty directory`, async ({ page }) => {
+    await page.goto(url(locale, "data"));
+    const preview = page.locator(".preview");
+    const features = page.getByRole("checkbox");
+    await expect(preview.locator("strong").first()).toHaveText("Studio");
+    await features.first().press("Space");
+    await features.last().press("Space");
+    await expect(preview.locator("p").first()).toContainText("6");
+    await features.nth(1).press("Space");
+    await page.getByRole("textbox").first().fill("Alpha");
+    await expect(preview.locator("strong").first()).toHaveText("Alpha");
+    await expect(preview.locator("div").first()).toHaveCSS("background-color", "rgb(246, 91, 181)");
+    await page.getByRole("combobox").first().selectOption("tools");
+    await expect(features).toHaveCount(2);
+    await expect(preview.locator("p")).toHaveCount(0);
+    for (const field of await page.getByRole("textbox").all()) await field.fill(" ");
+    await expect(preview.locator("strong")).toHaveCount(0);
+    await expect(preview.locator("p")).toBeVisible();
+    await page.locator(".reset").press("Enter");
+    await expect(page.locator(".reset")).toBeFocused();
+    await expect(preview.locator("strong")).toHaveCount(2);
+  });
+  for (const intent of ["hire", "project"]) {
+    test(`${locale} / ${intent}`, async ({ page, request }) => {
+      await page.goto(`/${locale}`);
+      await page.locator(`footer a[href$="#${intent}"]`).click();
+      await expect(page).toHaveURL(`${url(locale, "contact")}#${intent}`);
+      await expect(page.locator(`#${intent}`)).toBeInViewport();
+      await expect(page.locator("a[href^='mailto:']")).toHaveCount(profile.email ? 2 : 0);
+      if (intent === "hire") {
+        await page.locator("#hire a.line").click();
+        await expect(page).toHaveURL(url(locale, "about"));
+        await expect(page.locator("a[download]")).toHaveCount(
+          Object.values(profile.cv).filter(Boolean).length,
+        );
+        for (const link of Object.values(profile.cv))
+          if (link) expect((await request.get(link)).ok()).toBe(true);
+      }
+    });
+  }
+}
+test("rejects mixed locale slugs", async ({ request }) => {
+  expect((await request.get("/en/realisations")).status()).toBe(404);
+});
+
+test("discovery and keyboard menu", async ({ page, isMobile }) => {
+  await page.goto("/fr");
+  if (isMobile) {
+    const menu = page.getByRole("button", { name: /Menu/ });
+    await menu.press("Enter");
+    await expect(page.locator("#links a").first()).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeFocused();
+  }
+  await page.locator("#work .primary").click();
+  await expect(page.locator(".feature")).toHaveCount(5);
+  await page.locator(".feature").nth(1).click();
+  await expect(page).toHaveURL(url("fr", "data"));
+  await page.locator(".intro .primary").click();
+  await expect(page.locator("#demo")).toBeInViewport();
+});
+test("review metadata endpoints", async ({ request }) => {
+  expect(await (await request.get("/robots.txt")).text()).toContain("Disallow: /");
+  expect(await (await request.get("/sitemap.xml")).text()).not.toContain("<loc>");
+  expect((await request.get("/preview")).headers()["content-type"]).toContain("image/png");
+});

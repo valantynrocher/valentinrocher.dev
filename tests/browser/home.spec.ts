@@ -8,18 +8,15 @@ test("navigation, language and contact", async ({ page, isMobile }) => {
   await expect(page.getByText("Aller au contenu")).toBeFocused();
   if (isMobile) await page.getByRole("button", { name: /Menu/ }).click();
   await page.getByRole("navigation").getByText("Réalisations").click();
-  await expect(page).toHaveURL(/#work$/);
+  await expect(page).toHaveURL(/\/fr\/realisations$/);
   await page.getByText("EN", { exact: true }).click();
-  await expect(page).toHaveURL(/\/en#work$/);
+  await expect(page).toHaveURL(/\/en\/work$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   if (isMobile) await page.getByRole("button", { name: /Menu/ }).click();
   await page.getByText("Get in touch").filter({ visible: true }).click();
-  for (const summary of await page.locator("summary").all()) {
-    await summary.click();
-    await expect(page.locator("details[open] p")).toBeVisible();
-  }
+  await expect(page).toHaveURL(/\/en\/contact$/);
   await page.getByText("FR", { exact: true }).click();
-  await expect(page).toHaveURL(/\/fr#contact$/);
+  await expect(page).toHaveURL(/\/fr\/contact$/);
 });
 for (const [locale, assemble, separate, layers, product] of [
   ["fr", "Assembler", "Décomposer", "Du besoin au code", "Produit assemblé"],
