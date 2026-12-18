@@ -1,12 +1,10 @@
 "use client";
 import { motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
-import { allocation, nextStage, type Stage } from "./access";
+import { allocation, initial, transition } from "./access";
+import type fr from "./fr.json";
 
-type Labels = Record<
-  Stage | "invite" | "accept" | "reset" | "demo" | "people" | "rules" | "seats",
-  string
->;
+type Labels = typeof fr;
 const face =
   "M-183 -10 -18 -99 Q0 -109 18 -99 L183 -10 Q201 0 183 10 L18 99 Q0 109 -18 99 L-183 10 Q-201 0 -183 -10Z";
 function Plate({ color }: { color: string }) {
@@ -33,12 +31,14 @@ function Person({ x, y }: { x: number; y: number }) {
   );
 }
 export function Seats({ labels }: { labels: Labels }) {
-  const [stage, setStage] = useState<Stage>("initial");
+  const [state, setState] = useState(initial);
   const reduced = useReducedMotion();
-  const { active, invited } = allocation(stage);
-  const action = { initial: "invite", pending: "accept", full: "reset" } as const;
+  const { active, invited, free, paid } = allocation(state);
+  const step =
+    active === 3 ? "full" : invited ? (free ? "pending" : "blocked") : free ? "ready" : "initial";
+  const action = invited ? (free ? "accept" : "expand") : "invite";
   return (
-    <figure>
+    <figure className="lab seats">
       <svg
         viewBox="0 0 600 510"
         aria-hidden="true"
@@ -62,7 +62,7 @@ export function Seats({ labels }: { labels: Labels }) {
         <g transform="translate(300 360)">
           <path d={face} transform="translate(0 34)" fill="currentColor" />
           <Plate color="var(--yellow)" />
-          {[-1, 0, 1].map((n) => (
+          {[-1, 0, 1].slice(0, paid).map((n) => (
             <g
               key={n}
               transform={`translate(${n * 54 - 32} ${n * 29 + 23}) matrix(1 .54 -1 .54 0 0)`}
@@ -101,8 +101,8 @@ export function Seats({ labels }: { labels: Labels }) {
           <Person x={0} y={-28} />
           <Person x={-78} y={11} />
           <motion.g
-            key={stage}
-            initial={stage === "initial" || reduced ? false : { opacity: 0, y: -16 }}
+            key={step}
+            initial={step === "initial" || reduced ? false : { opacity: 0, y: -16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: reduced ? 0 : 0.32 }}
           >
@@ -148,14 +148,35 @@ export function Seats({ labels }: { labels: Labels }) {
         </g>
       </svg>
       <figcaption>
-        <div className="flex items-center justify-between gap-2">
-          <div role="status">{labels[stage]}</div>
-          <button type="button" onClick={() => setStage(nextStage[stage])}>
-            {labels[action[stage]]}{" "}
-            <span aria-hidden="true">{{ initial: "+", pending: "✓", full: "↺" }[stage]}</span>
+        <small>{labels.demo}</small>
+        <h3>{labels.title}</h3>
+        <p>{labels.rule}</p>
+        <div aria-live="polite" aria-atomic="true">
+          <dl>
+            {Object.entries({ paid, active, invited, free }).map(([key, value]) => (
+              <div key={key}>
+                <dt>{labels[key as keyof Labels]}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="notice">{labels[step]}</p>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          {active < 3 && (
+            <button type="button" onClick={() => setState(transition(state, action))}>
+              {labels[action]}
+            </button>
+          )}
+          {!invited && !free && active === 2 && (
+            <button type="button" onClick={() => setState(transition(state, "expand"))}>
+              {labels.expand}
+            </button>
+          )}
+          <button type="button" onClick={() => setState(initial)}>
+            {labels.reset}
           </button>
         </div>
-        <small>{labels.demo}</small>
       </figcaption>
     </figure>
   );

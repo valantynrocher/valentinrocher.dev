@@ -1,22 +1,51 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { allocation, nextStage } from "../../components/case-005/access";
+import { allocation, initial, transition } from "../../components/case-005/access";
 import seatsEn from "../../components/case-005/en.json";
 import seatsFr from "../../components/case-005/fr.json";
+import { type Entry, project } from "../../components/case-006/catalog";
+import catalogEn from "../../components/case-006/en.json";
+import catalogFr from "../../components/case-006/fr.json";
 import en from "../../content/en.json";
 import fr from "../../content/fr.json";
 
-describe("three paid seats", () => {
-  it("reserves no seat for a pending invitation", () => {
-    expect(allocation("initial")).toEqual({ active: 2, free: 1, invited: 0 });
-    expect(allocation(nextStage.initial)).toEqual({ active: 2, free: 1, invited: 1 });
+describe("access", () => {
+  it("blocks acceptance without a seat or invitation", () => {
+    const pending = transition(initial, "invite");
+    expect(allocation(pending)).toEqual({ active: 2, paid: 2, free: 0, invited: 1 });
+    expect(transition(pending, "accept")).toEqual(pending);
+    const ready = transition(initial, "expand");
+    expect(transition(ready, "accept")).toEqual(ready);
+    expect(allocation(transition(ready, "invite")).free).toBe(1);
   });
-  it("grants access on acceptance and allows a replay", () => {
-    expect(allocation(nextStage.pending)).toEqual({ active: 3, free: 0, invited: 0 });
-    expect(nextStage.full).toBe("initial");
+  it("assigns exactly once regardless of action order", () => {
+    const pending = transition(transition(initial, "invite"), "expand");
+    expect(pending).toEqual(transition(transition(initial, "expand"), "invite"));
+    const end = transition(pending, "accept");
+    expect(allocation(end)).toEqual({ active: 3, paid: 3, free: 0, invited: 0 });
+    expect(transition(transition(transition(end, "invite"), "expand"), "accept")).toEqual(end);
+  });
+});
+it("applies only permitted attributes and groups visible entries", () => {
+  const e: Entry = { name: " B ", group: "b", capacity: 4, color: "pink" };
+  expect(project("rooms", [], [{ ...e, name: " " }])).toEqual([]);
+  expect(project("tools", ["capacity"], [e])[0]).toEqual({
+    index: 0,
+    name: "B",
+    group: null,
+    color: null,
+    capacity: null,
+  });
+  expect(project("rooms", ["capacity", "color", "group"], [e, { ...e, group: "a" }])[0]).toEqual({
+    index: 1,
+    name: "B",
+    group: "a",
+    capacity: 4,
+    color: "pink",
   });
 });
 it.each([
+  ["CASE-006", catalogFr, catalogEn],
   ["homepage", fr, en],
   ["CASE-005", seatsFr, seatsEn],
 ] as const)("%s has matching keys and non-empty translations", (_, french, english) => {

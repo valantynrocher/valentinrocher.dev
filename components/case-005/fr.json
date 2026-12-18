@@ -1,12 +1,21 @@
 {
   "demo": "Reconstitution pédagogique · Données fictives",
-  "people": "Membres",
+  "title": "Une place pour Sam",
+  "rule": "Inviter Sam ne réserve rien. Accepter exige un siège libre et donne accès à l’espace. L’abonnement peut passer de deux à trois sièges. Aucun paiement n’est simulé.",
+  "people": "Équipe",
   "rules": "Accès",
   "seats": "Sièges",
-  "invite": "Inviter",
-  "accept": "Accepter",
-  "reset": "Rejouer",
-  "initial": "2 membres actifs · 3 sièges payés",
-  "pending": "Invitation en attente · 1 siège libre",
-  "full": "Accès accordé · 3 sièges occupés sur 3"
+  "paid": "Souscrits",
+  "active": "Attribués aux membres actifs",
+  "invited": "Invités en attente",
+  "free": "Libres",
+  "initial": "Deux membres occupent les deux sièges. Essayez d’inviter Sam.",
+  "blocked": "Sam doit attendre. Pour accepter, il faut d’abord ajouter un siège.",
+  "ready": "Un siège libre. Sam peut maintenant rejoindre l’équipe sur invitation.",
+  "pending": "Sam peut accepter. Le siège reste libre entre-temps.",
+  "full": "Sam a rejoint l’équipe. Les trois sièges sont attribués.",
+  "invite": "Inviter Sam",
+  "expand": "Ajouter un siège",
+  "accept": "Accepter l’invitation",
+  "reset": "Rejouer"
 }

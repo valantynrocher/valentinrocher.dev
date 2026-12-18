@@ -1,12 +1,21 @@
 {
   "demo": "Educational reconstruction · Fictional data",
-  "people": "Members",
+  "title": "A seat for Sam",
+  "rule": "Inviting Sam reserves nothing. Accepting requires a free seat and grants workspace access. You can increase the subscription from two seats to three. No payments are simulated.",
+  "people": "Team",
   "rules": "Access",
   "seats": "Seats",
-  "invite": "Invite",
-  "accept": "Accept",
-  "reset": "Replay",
-  "initial": "2 active members · 3 paid seats",
-  "pending": "Invitation pending · 1 seat left",
-  "full": "Access granted · 3 of 3 seats taken"
+  "paid": "Subscribed",
+  "active": "Assigned to active members",
+  "invited": "Pending invites",
+  "free": "Free",
+  "initial": "Both seats are taken. Try inviting Sam.",
+  "blocked": "Sam has to wait. Add a seat to enable acceptance.",
+  "ready": "One free seat. Sam can now join by invitation.",
+  "pending": "Sam can accept. The seat stays free until then.",
+  "full": "Sam joined the team. All three seats are assigned.",
+  "invite": "Invite Sam",
+  "expand": "Add a seat",
+  "accept": "Accept invitation",
+  "reset": "Reset"
 }
